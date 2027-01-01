@@ -17,7 +17,8 @@
 <style>
 @font-face{font-family:Mont;src:url(mont-r.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+20-7E}
 @font-face{font-family:Mont;src:url(mont-b.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+20-7E}
-@font-face{font-family:MontThin;src:url(mont-t.woff2) format("woff2");font-display:swap;unicode-range:U+20-7E}
+@font-face{font-family:MontL;src:url(mont-l.woff2) format("woff2");font-display:swap;unicode-range:U+20-7E}
+@font-face{font-family:GessLight;src:url(gess-l.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Gess;src:url(gess-m.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Gess;src:url(gess-b.woff2) format("woff2");font-weight:700;font-display:swap}
 :root{--ink:#0D1220;--teal:#14B8A6;--blue:#0284C7;--act:#0F766E;--mut:#566275;--line:#DDE5EC;--mist:#EEF5F6;--field:linear-gradient(125deg,#0B6B62 0%,#0A5F78 48%,#07528A 100%);--red:#D93A3F;--amb:#B86200;color-scheme:light}
@@ -61,7 +62,7 @@ h1{font-size:clamp(37px,10.2vw,68px);line-height:1.24;text-wrap:balance}
 .cap::before{content:"";position:absolute;inset:26px 90px auto;height:60px;border-radius:60px;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.04))}
 .cap::after{content:"";position:absolute;inset:0 50% 0 auto;width:3px;background:rgba(255,255,255,.35)}
 .phone{position:relative;border-radius:46px;background:#0B1120;padding:10px;box-shadow:0 0 0 1.5px #3A4864,0 34px 70px rgba(2,20,40,.42)}
-.phone div{border-radius:37px;overflow:hidden;background:#F1F5F9;padding-top:22px;position:relative}
+.phone div{border-radius:37px;overflow:hidden;background:linear-gradient(90deg,#e2edf0,#ddecf0,#d1eaeb,#c0e7e5,#ade2de);padding-top:22px;position:relative}
 .phone div::before{content:"";position:absolute;top:8px;left:50%;width:74px;height:16px;margin-left:-37px;border-radius:20px;background:#0B1120}
 .stage .phone{position:absolute;width:272px;left:50%;margin-left:-136px;top:0}
 .txt{position:relative;z-index:2}
@@ -173,7 +174,7 @@ details p{padding:0 0 20px;color:var(--mut);max-width:42em}
 .end .wa{display:inline-flex;gap:9px;align-items:center;margin-top:26px;font-weight:700;min-height:44px}
 .qr{display:none}
 .by{margin-top:64px;padding-top:26px;border-top:1px solid rgba(255,255,255,.22);font-size:14.5px;color:#C6E3E8;line-height:2}
-.by span{font-family:MontThin,Mont,sans-serif;font-size:17px;letter-spacing:.5px;color:#fff}
+.by{font-family:MontL,GessLight,sans-serif;font-size:11.5px;line-height:1.8;color:rgba(255,255,255,.62)}
 
 @media(min-width:620px){.grid{grid-template-columns:1fr 1fr}.chip.a{right:6%}.chip.b{left:6%}.chip.c{right:8%}.two{grid-template-columns:1fr 1fr}.strip{grid-template-columns:1.3fr 1fr}}
 @media(min-width:960px){
@@ -218,7 +219,7 @@ details p{padding:0 0 20px;color:var(--mut);max-width:42em}
     <p class="lead">المبيعات والأرباح والمخزون والموردون والديون في تطبيق واحد. يعمل دون إنترنت، وينبّهك إلى ما ينقصك وما اقترب انتهاؤه قبل أن يكلّفك.</p>
     <div class="get">
       <a class="btn" href="raseed-saydali.apk"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#download-simple-bold"/></svg>تحميل التطبيق</a>
-      <p class="meta">فترة تجريبية مجانية. أندرويد 7 أو أحدث، 30.7 ميغابايت، الإصدار 2.2.1.2</p>
+      <p class="meta">فترة تجريبية مجانية. أندرويد 7 أو أحدث، 30.7 ميغابايت، الإصدار 2.2.1.3</p>
       <p class="note" id="inapp">هذا المتصفح قد يمنع التحميل. <a id="chrome" href="#">افتح الصفحة في كروم</a> ثم اضغط «تحميل التطبيق».</p>
       <p class="note" id="ios">نسخة الآيفون قيد التجهيز. ملف التحميل يعمل على هواتف أندرويد فقط.</p>
     </div>
