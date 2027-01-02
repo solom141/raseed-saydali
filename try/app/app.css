@@ -1,0 +1,18 @@
+@font-face{font-family:RaseedUI;src:url(assets/assets/fonts/GESSTwo-Bold.otf);font-display:swap}
+html,body{margin:0;height:100%;background:#E4EFF1;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#splash,#guide{position:fixed;inset:0;z-index:9000;background:linear-gradient(135deg,#0B6B62,#0A5F78 48%,#07528A);color:#fff;font:700 24px RaseedUI,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .25s}
+#splash img{border-radius:25px;box-shadow:0 14px 40px rgba(2,24,44,.4)}
+#splash .bar{width:150px;height:5px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden}
+#splash .bar i{display:block;width:45%;height:100%;border-radius:5px;background:#fff;animation:go 1.2s ease-in-out infinite alternate}
+#splash p{min-height:22px;margin:0;font-size:14px;color:#CFEAEC}
+@keyframes go{from{transform:translateX(0)}to{transform:translateX(-122%)}}
+#guide{z-index:9500;padding:24px;box-sizing:border-box;overflow:auto}
+#guide[hidden]{display:none}
+#guide .card{width:100%;max-width:380px;box-sizing:border-box;padding:28px 22px 22px;border-radius:30px;text-align:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 24px 50px rgba(3,26,48,.3)}
+#guide img{border-radius:19px}
+#guide h1{font-size:23px;line-height:1.4;margin:14px 0 18px}
+#guide ol{list-style:none;margin:0;padding:0;display:grid;gap:10px;text-align:right}
+#guide li{display:flex;align-items:center;gap:13px;padding:13px 15px;border-radius:18px;background:#fff;color:#22304A;font-size:16px;line-height:1.55}
+#guide li svg{flex:none;width:30px;height:30px;fill:none;stroke:#0284C7;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#guide li b{color:#0F766E}
+#guide button{margin-top:18px;border:0;background:none;color:#DDF1F3;font:700 15px RaseedUI,sans-serif;text-decoration:underline;text-underline-offset:4px;min-height:44px;cursor:pointer}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <base href="/raseed-saydali/try/app/">
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' https://tepfkmhvqmftqhoxhbpw.supabase.co https://fonts.gstatic.com blob: data:; img-src 'self' data: blob: https://tepfkmhvqmftqhoxhbpw.supabase.co; media-src 'self' blob:; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline'; object-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>رصيد صيدلي</title>
+  <meta name="description" content="إدارة الصيدليات ومستودعات الأدوية، والبحث عن الدواء.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#E4EFF1">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="رصيد صيدلي">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="app.css">
+  <script src="raseed.js"></script>
+  <script id="mobile-scanner-zxing-wasm" src="vendor/zxing.js" defer></script>
+  <script src="start.js" defer></script>
+  <script src="flutter_bootstrap.js" async></script>
+</head>
+<body>
+  <div id="splash" dir="rtl"><img src="icons/icon-192.png" alt="" width="104" height="104"><b>رصيد صيدلي</b><span class="bar"><i></i></span><p id="slow"></p></div>
+  <div id="guide" dir="rtl" hidden>
+    <div class="card">
+      <img src="icons/icon-192.png" alt="" width="76" height="76">
+      <h1>ثبّت رصيد صيدلي على هاتفك</h1>
+      <ol>
+        <li><svg viewBox="0 0 24 24"><path d="M12 3v12M8 6.5 12 3l4 3.5M7 10H5.5v10.5h13V10H17"/></svg><span>اضغط زر <b>المشاركة</b> في المتصفح، وإن لم يظهر فاضغط <bdi>•••</bdi> أولاً</span></li>
+        <li><svg viewBox="0 0 24 24"><path d="M4.5 4.5h15v15h-15zM12 8.5v7M8.500 12h7"/></svg><span>اختر <b>إضافة إلى الشاشة الرئيسية</b> ثم <b>إضافة</b></span></li>
+        <li><svg viewBox="0 0 24 24"><path d="M7 2.500h10v19H7zM11 18.500h2"/></svg><span>افتح التطبيق من أيقونته وسجّل الدخول</span></li>
+      </ol>
+      <button id="skip">متابعة في المتصفح للبحث عن دواء</button>
+    </div>
+  </div>
+</body>
+</html>
