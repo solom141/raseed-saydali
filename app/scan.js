@@ -19,34 +19,42 @@
   // رموز بلا رقم تحقق قوي: تُقبل بعد قراءتين متطابقتين.
   const WEAK = new Set(['Code39', 'Code39Std', 'Code39Ext', 'EAN8', 'UPCE']);
 
-  // الآيفون يعيد سؤال الإذن إذا أُغلقت الكاميرا ثم طُلبت دون ضغطة. لذلك: كاميرا
-  // واحدة للتطبيق كله، تُطلب داخل الضغطة نفسها، وتبقى جاهزة بضع دقائق بعد الإغلاق.
-  const KEEP = 5 * 60e3;
+  // كاميرا واحدة للتطبيق كله، تعمل ما دام القارئ مفتوحاً فقط. تُطلب داخل الضغطة
+  // التي تفتحه، فلا يعيد الآيفون سؤال الإذن في كل مرة.
   let camera = null, asking = null, users = 0, leave = 0, light = false;
-  const alive = () => camera && camera.getVideoTracks()[0].readyState === 'live';
-  function drop() { clearTimeout(leave); if (camera) camera.getTracks().forEach((t) => t.stop()); camera = null; }
+  const track = () => camera && camera.getVideoTracks()[0];
+  const alive = () => !!track() && track().readyState === 'live' && !track().muted;
+  const end = (s) => s && s.getTracks().forEach((t) => t.stop());
+  function drop() { clearTimeout(leave); end(camera); camera = null; asking = null; }
   function ask() {
     if (alive()) return Promise.resolve(camera);
-    return asking = asking || navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } })
-      .then((s) => { camera = s; idle(); return s; }).finally(() => { asking = null; });
+    if (asking) return asking;
+    end(camera); camera = null;
+    const me = navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }).then(
+      // أُغلق القارئ قبل الجواب: لا تبقى الكاميرا تعمل بلا مستخدم.
+      (s) => { if (asking !== me) { end(s); throw new DOMException('left', 'AbortError'); } asking = null; camera = s; idle(); return s; },
+      (e) => { if (asking === me) asking = null; throw e; });
+    return asking = me;
   }
-  function idle() { clearTimeout(leave); if (users > 0) return; leave = setTimeout(drop, KEEP); if (camera) camera.getVideoTracks()[0].enabled = false; }
-  document.addEventListener('visibilitychange', () => { if (document.hidden && users === 0) drop(); });
-  // كل استدعاء يلغي ما قبله، فتُرسل الإعدادات معاً دائماً.
+  // لحظة واحدة للانتقال بين صفحتين فيهما قارئ، ثم تُطفأ.
+  function idle() { clearTimeout(leave); if (users === 0) leave = setTimeout(drop, 1500); }
+  const away = () => { if (document.hidden) drop(); };
+  document.addEventListener('visibilitychange', away); addEventListener('pagehide', drop);
+  // كل استدعاء يلغي ما قبله، وسفاري يطبّق أول مجموعة متقدمة وحدها: التقريب والكشاف
+  // في مجموعة واحدة دائماً. ولا يُسأل بعدها getSettings: يبقى في سفاري على قديمه.
   async function tune() {
-    const t = alive() && camera.getVideoTracks()[0]; if (!t) return false;
-    const c = t.getCapabilities ? t.getCapabilities() : {}, set = [];
-    if (c.zoom && c.zoom.max > 1) set.push({ zoom: Math.min(2, c.zoom.max) });
-    if (c.focusMode && c.focusMode.includes && c.focusMode.includes('continuous')) set.push({ focusMode: 'continuous' });
-    if (light || c.torch) set.push({ torch: light });
-    try { if (set.length) await t.applyConstraints({ advanced: set }); } catch (_) { return false; }
-    const now = t.getSettings ? t.getSettings().torch : undefined;
-    return !light || now === true || (now === undefined && !!c.torch);
+    const t = alive() && track(); if (!t) return false;
+    const c = t.getCapabilities ? t.getCapabilities() : {}, set = {};
+    if (c.zoom && c.zoom.max > 1) set.zoom = Math.min(2, c.zoom.max);
+    if (c.focusMode && c.focusMode.includes && c.focusMode.includes('continuous')) set.focusMode = 'continuous';
+    if (c.torch) set.torch = light;
+    try { if (Object.keys(set).length) await t.applyConstraints({ advanced: [set] }); } catch (e) { console.warn('tune', e && e.name); return false; }
+    return !light || !!c.torch;
   }
 
   class Scan {
-    constructor(video, found) {
-      this.video = video; this.found = found; this.on = false; this.turn = 0;
+    constructor(video, found, lost) {
+      this.video = video; this.found = found; this.lost = lost || (() => {}); this.on = false; this.turn = 0;
       Object.assign(video, { muted: true, autoplay: true, playsInline: true }); video.setAttribute('playsinline', ''); video.setAttribute('muted', '');
       video.style.cssText = 'width:100%;height:100%;object-fit:cover;pointer-events:none;background:#0D1220';
       this.canvas = document.createElement('canvas'); this.ctx = this.canvas.getContext('2d', { willReadFrequently: true });
@@ -56,20 +64,33 @@
       if (this.on) return '';
       this.on = true; users++; Raseed.arm(true); clearTimeout(leave); const run = this.run = {};
       let stream;
-      try { stream = await ask(); } catch (e) { console.warn('camera', e && e.name); if (this.run === run) this.stop(); return e && e.name === 'NotAllowedError' ? 'denied' : 'unavailable'; }
+      try { stream = await ask(); } catch (e) { console.warn('camera', e && e.name); if (this.run !== run) return ''; this.stop(); return e && e.name === 'NotAllowedError' ? 'denied' : 'unavailable'; }
       if (this.run !== run) return '';
-      stream.getVideoTracks()[0].enabled = true;
       this.video.srcObject = stream;
       try { await this.video.play(); } catch (_) {}
       await tune();
-      if (this.run === run) this.loop(run);
+      if (this.run === run) { this.loop(run); this.guard(run); }
       return '';
+    }
+    // أغلقها المستخدم من شريط الآيفون، أو أخذها تطبيق آخر: تُطلب من جديد مرة،
+    // وإن تعذّر ظهر زر إعادة التشغيل بدل صورة سوداء.
+    async guard(run) {
+      let last = -1, still = 0;
+      while (this.run === run) {
+        await new Promise((ok) => setTimeout(ok, 700));
+        if (this.run !== run || document.hidden) continue;
+        const now = this.video.currentTime; still = alive() && now !== last ? 0 : still + 1; last = now;
+        if (still < 4) continue;
+        const again = !this.retried; this.retried = true; this.stop(); drop();
+        if (again) { const e = await this.start(); if (!e) { setTimeout(() => { this.retried = false; }, 15000); return; } }
+        this.retried = false; this.lost(); return;
+      }
     }
     stop() {
       if (!this.on) return;
       this.on = false; this.run = null; this.video.srcObject = null; users--;
       if (light && users === 0) { light = false; tune(); }
-      if (users === 0) Raseed.arm(false);
+      if (users === 0) setTimeout(() => { if (users === 0) Raseed.arm(false); }, 1500);
       idle();
     }
     // false إن لم يسمح المتصفح بالكشاف على هذا الهاتف.

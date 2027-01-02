@@ -150,33 +150,52 @@
   new MutationObserver(fixView).observe(document.head, { childList: true }); fixView();
   for (const e of ['gesturestart', 'gesturechange']) document.addEventListener(e, (x) => x.preventDefault(), { passive: false });
 
-  // الصوت يُجهَّز عند فتح قارئ الباركود فقط، ويتوقف بعد كل نغمة: صوت مفتوح دائماً
-  // يُظهر شريط تشغيل الموسيقى في الآيفون. والإذن من نهاية اللمسة لا من بدايتها.
-  let audio, armed = false, rest = 0;
-  function unlock() {
-    if (!armed) return null;
+  // صوت القارئ: يُفتح مع القارئ ويبقى جاهزاً حتى إغلاقه، لأن الآيفون لا يعيد تشغيل
+  // صوت متوقف إلا بلمسة. ومعه ملف صوتي احتياطي أُذن له باللمسة نفسها.
+  let audio = null, spare = null, blessed = false, armed = false;
+  function wav() {
+    const rate = 22050, n = Math.round(rate * .1), d = new DataView(new ArrayBuffer(44 + n * 2));
+    const s = (o, t) => [...t].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
+    s(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); s(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+    d.setUint32(24, rate, true); d.setUint32(28, rate * 2, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); s(36, 'data'); d.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) d.setInt16(44 + i * 2, (Math.sin(2 * Math.PI * 2600 * i / rate) > 0 ? 9000 : -9000) * Math.min(1, (n - i) / (n * .15)), true);
+    return URL.createObjectURL(new Blob([d.buffer], { type: 'audio/wav' }));
+  }
+  const live = () => audio && audio.state === 'running';
+  // [touch]: داخل لمسة حقيقية.
+  function unlock(touch) {
+    if (!armed) return;
     try {
       if (!audio) {
         if (navigator.audioSession) navigator.audioSession.type = 'transient';
         audio = new (window.AudioContext || window.webkitAudioContext)();
+        audio.onstatechange = () => { if (armed && !live() && !document.hidden) audio.resume().catch(() => {}); };
       }
-      if (audio.state !== 'running') { const r = audio.resume().catch(() => {}); hush(); return r; }
+      if (!live()) audio.resume().catch(() => {});
+      if (touch && !blessed) {
+        spare = spare || new Audio(wav()); spare.muted = true;
+        spare.play().then(() => { spare.pause(); spare.currentTime = 0; spare.muted = false; blessed = true; }, () => { spare.muted = false; });
+      }
     } catch (_) {}
-    return null;
   }
-  function hush() { clearTimeout(rest); rest = setTimeout(() => { if (audio && audio.state === 'running') audio.suspend().catch(() => {}); }, 1500); }
-  let touched = false;
-  function arm(on) { armed = on; if (on) unlock(); else { touched = false; if (audio && audio.state === 'running') audio.suspend().catch(() => {}); } }
-  for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, () => { if (armed && !touched) { touched = true; unlock(); } }, { capture: true, passive: true });
+  function arm(on) {
+    armed = on;
+    if (on) return unlock(!!(navigator.userActivation && navigator.userActivation.isActive));
+    if (live()) audio.suspend().catch(() => {});
+  }
+  for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, () => unlock(true), { capture: true, passive: true });
   function tone() {
     const t = audio.currentTime + .005, o = audio.createOscillator(), g = audio.createGain();
     o.type = 'square'; o.frequency.value = 2600; g.gain.setValueAtTime(.28, t); g.gain.setValueAtTime(.28, t + .085); g.gain.linearRampToValueAtTime(0, t + .1);
     o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .11);
   }
-  function beep() {
-    armed = true; const wait = unlock(); if (!audio) return;
-    const play = () => { if (audio.state === 'running') { tone(); hush(); } };
-    if (wait) wait.then(play); else play();
+  async function beep() {
+    if (!armed) arm(true);
+    if (live()) return tone();
+    unlock(false);
+    // لم يعد الصوت خلال لحظة: يُشغَّل الاحتياطي، فلا تمر مسحة دون صوت.
+    for (let i = 0; i < 4; i++) { await new Promise((ok) => setTimeout(ok, 25)); if (live()) return tone(); }
+    try { if (spare) { spare.muted = false; spare.currentTime = 0; await spare.play(); } } catch (_) {}
   }
 
   // إشعارات النظام: على الآيفون بعد إضافة التطبيق إلى الشاشة الرئيسية فقط.
