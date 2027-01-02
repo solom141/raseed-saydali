@@ -5,6 +5,25 @@
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   const base = new URL('.', document.baseURI).href;
+
+  // الحركة أولاً: دقة الرسم القصوى (3 أضعاف) تزيد كل إطار ولا تلاحظها العين.
+  // الهاتف الذي يتأخر مع ذلك ينتقل إلى ضعفين من الفتحة التالية.
+  const real = window.devicePixelRatio, LIGHT = 'raseed_light';
+  const cap = localStorage.getItem(LIGHT) ? 2 : 2.5;
+  if (real > cap) Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => cap });
+  function judge() {
+    let on = false, last = 0, n = 0, late = 0, until = 0;
+    const tick = (t) => {
+      if (t > until) { on = false; return; }
+      const d = t - last; last = t;
+      if (d < 200) { n++; if (d > 42) late++; }
+      if (n >= 400) { removeEventListener('touchmove', move); if (late / n > .12) localStorage.setItem(LIGHT, '1'); return; }
+      requestAnimationFrame(tick);
+    };
+    const move = () => { until = performance.now() + 500; if (!on) { on = true; last = performance.now(); requestAnimationFrame(tick); } };
+    addEventListener('touchmove', move, { passive: true });
+  }
+  if (real > 2 && !localStorage.getItem(LIGHT)) addEventListener('flutter-first-frame', () => setTimeout(judge, 3000));
   const el = (tag, css, text) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (text) e.textContent = text; return e; };
   const button = (text, css, onclick) => { const b = el('button', 'font:700 17px RaseedUI,sans-serif;border:0;border-radius:16px;min-height:52px;padding:0 22px;cursor:pointer;' + css, text); b.onclick = onclick; return b; };
 
