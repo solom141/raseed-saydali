@@ -54,7 +54,7 @@
     // '' عند النجاح، أو 'denied' أو 'unavailable'.
     async start() {
       if (this.on) return '';
-      this.on = true; users++; clearTimeout(leave); const run = this.run = {};
+      this.on = true; users++; Raseed.arm(true); clearTimeout(leave); const run = this.run = {};
       let stream;
       try { stream = await ask(); } catch (e) { console.warn('camera', e && e.name); if (this.run === run) this.stop(); return e && e.name === 'NotAllowedError' ? 'denied' : 'unavailable'; }
       if (this.run !== run) return '';
@@ -69,6 +69,7 @@
       if (!this.on) return;
       this.on = false; this.run = null; this.video.srcObject = null; users--;
       if (light && users === 0) { light = false; tune(); }
+      if (users === 0) Raseed.arm(false);
       idle();
     }
     // false إن لم يسمح المتصفح بالكشاف على هذا الهاتف.
@@ -101,6 +102,6 @@
     }
   }
   // من الضغطة التي تفتح القارئ، قبل الانتقال إلى صفحته.
-  Scan.warm = () => { if (!alive() && navigator.mediaDevices) ask().catch(() => {}); };
+  Scan.warm = () => { Raseed.arm(true); if (!alive() && navigator.mediaDevices) ask().catch(() => {}); };
   window.RaseedScan = Scan;
 })();

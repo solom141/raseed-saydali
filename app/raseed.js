@@ -115,33 +115,34 @@
     };
     box.after(b, n, s);
   }
-  // مراقبة الفتح من أوله: ما دام شيء يتقدم ننتظر، وإن توقف كل شيء عُرضت إعادة المحاولة.
-  let stage = 'download', moved = performance.now(), opened = false, got = 0;
-  const first = !(navigator.serviceWorker && navigator.serviceWorker.controller);
-  const SIZE = 5.6e6;
+  // مراقبة الفتح من أوله. التنزيل لا ينتهي وقته: يكمل مهما طال. بعده مهلة قصيرة.
+  let stage = 'page', moved = performance.now(), opened = false;
   const say = (t) => { const e = document.getElementById('slow'); if (e && !e.dataset.failed) e.textContent = t; };
-  function step(name) { stage = name; moved = performance.now(); }
-  try {
-    new PerformanceObserver((l) => {
-      for (const e of l.getEntries()) { got += e.encodedBodySize || 0; moved = performance.now(); }
-    }).observe({ type: 'resource', buffered: true });
-  } catch (_) {}
+  const mb = (n) => (n / 1e6).toFixed(1);
+  let shown = -1, quiet = 0;
+  function step(name) { stage = name; moved = performance.now(); if (name !== 'download') { const b = document.querySelector('#splash .bar'); if (b) b.classList.remove('real'); } }
+  function progress(part, got, need) {
+    const p = Math.max(0, Math.min(1, part)); stage = 'download'; moved = performance.now();
+    const b = document.querySelector('#splash .bar'); if (b) { b.classList.add('real'); b.firstElementChild.style.width = (p * 100).toFixed(1) + '%'; }
+    const now = mb(got); if (now === shown && !quiet) return; shown = now; quiet = 0;
+    say('جارٍ تنزيل التطبيق لأول مرة ' + Math.floor(p * 100) + '%\n' + now + ' من ' + mb(need) + ' ميغابايت\nإن انقطع الإنترنت يكمل من مكانه');
+  }
+  function waiting() { quiet = 1; say(navigator.onLine === false ? 'لا يوجد اتصال بالإنترنت\nيكمل التنزيل تلقائياً عند عودته' : 'الاتصال ضعيف جداً الآن\nنعيد المحاولة، وما نُزّل محفوظ'); }
   const watch = setInterval(() => {
     if (opened) return clearInterval(watch);
     const still = (performance.now() - moved) / 1000;
-    if (stage === 'download' && performance.now() > 5000) say(first ? 'جارٍ تنزيل التطبيق لأول مرة ' + Math.min(99, Math.round(got / SIZE * 100)) + '%\nقد يستغرق دقيقة أو أكثر على الإنترنت الضعيف' : 'جارٍ فتح التطبيق');
-    else if (stage !== 'download' && still > 4) say('جارٍ فتح بياناتك');
-    // ملف كبير واحد على شبكة ضعيفة قد يأخذ وقتاً، أما بعد بدء التطبيق فلا تنزيل.
-    if (still > (stage === 'download' ? (first ? 150 : 25) : 20)) { clearInterval(watch); failed('timeout: ' + stage); }
+    if (stage === 'download') { if (still > 12 && !quiet) waiting(); return; }
+    if (still > 5) say('جارٍ فتح التطبيق');
+    if (still > 25) { clearInterval(watch); failed('timeout: ' + stage); }
   }, 1000);
-  addEventListener('flutter-first-frame', () => { opened = true; clearInterval(watch); sessionStorage.removeItem(TRY); keep(); });
-  // التخزين للعمل دون إنترنت بعد ظهور التطبيق: لا ينافسه على الشبكة. وإن لم يظهر فبعد مهلة، ليصل التصليح.
-  let kept = false;
-  function keep() {
-    if (kept || !('serviceWorker' in navigator) || /[?&]nosw/.test(location.search)) return; kept = true;
-    navigator.serviceWorker.register(base + 'sw.js').then((g) => g.update()).catch((e) => console.warn('sw', e));
-  }
-  setTimeout(keep, first ? 120000 : 8000);
+  addEventListener('flutter-first-frame', () => { opened = true; clearInterval(watch); sessionStorage.removeItem(TRY); keep().then(() => navigator.serviceWorker && navigator.serviceWorker.ready).then((g) => g && g.active && setTimeout(() => g.active.postMessage('rest'), 4000)); });
+  let kept = null;
+  const keep = () => kept = kept || (async () => {
+    if (!('serviceWorker' in navigator) || /[?&]nosw/.test(location.search)) return;
+    try { await navigator.serviceWorker.register(base + 'sw.js'); } catch (e) { console.warn('sw', e); }
+  })();
+  // لا تظهر الشاشة الأولى؟ يُطلب التصليح مع ذلك.
+  setTimeout(() => { if (navigator.serviceWorker && navigator.serviceWorker.controller) keep(); }, 8000);
 
   // تطبيق لا صفحة: لا تكبير. محرك Flutter يضع إطار عرض يسمح به، فيُعاد هنا.
   const VIEW = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
@@ -149,29 +150,33 @@
   new MutationObserver(fixView).observe(document.head, { childList: true }); fixView();
   for (const e of ['gesturestart', 'gesturechange']) document.addEventListener(e, (x) => x.preventDefault(), { passive: false });
 
-  // الآيفون يسمح بالصوت من نهاية اللمسة لا من بدايتها. و«playback» تُسمعه حتى
-  // مع زر الصامت، مثل أجهزة القراءة.
-  let audio;
+  // الصوت يُجهَّز عند فتح قارئ الباركود فقط، ويتوقف بعد كل نغمة: صوت مفتوح دائماً
+  // يُظهر شريط تشغيل الموسيقى في الآيفون. والإذن من نهاية اللمسة لا من بدايتها.
+  let audio, armed = false, rest = 0;
   function unlock() {
+    if (!armed) return null;
     try {
       if (!audio) {
-        if (navigator.audioSession) navigator.audioSession.type = 'playback';
+        if (navigator.audioSession) navigator.audioSession.type = 'transient';
         audio = new (window.AudioContext || window.webkitAudioContext)();
-        const s = audio.createBufferSource(); s.buffer = audio.createBuffer(1, 1, 22050); s.connect(audio.destination); s.start(0);
       }
-      if (audio.state !== 'running') return audio.resume().catch(() => {});
+      if (audio.state !== 'running') { const r = audio.resume().catch(() => {}); hush(); return r; }
     } catch (_) {}
     return null;
   }
-  for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, unlock, { capture: true, passive: true });
+  function hush() { clearTimeout(rest); rest = setTimeout(() => { if (audio && audio.state === 'running') audio.suspend().catch(() => {}); }, 1500); }
+  let touched = false;
+  function arm(on) { armed = on; if (on) unlock(); else { touched = false; if (audio && audio.state === 'running') audio.suspend().catch(() => {}); } }
+  for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, () => { if (armed && !touched) { touched = true; unlock(); } }, { capture: true, passive: true });
   function tone() {
     const t = audio.currentTime + .005, o = audio.createOscillator(), g = audio.createGain();
     o.type = 'square'; o.frequency.value = 2600; g.gain.setValueAtTime(.28, t); g.gain.setValueAtTime(.28, t + .085); g.gain.linearRampToValueAtTime(0, t + .1);
     o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .11);
   }
   function beep() {
-    const wait = unlock(); if (!audio) return;
-    if (wait) wait.then(() => { if (audio.state === 'running') tone(); }); else tone();
+    armed = true; const wait = unlock(); if (!audio) return;
+    const play = () => { if (audio.state === 'running') { tone(); hush(); } };
+    if (wait) wait.then(play); else play();
   }
 
   // إشعارات النظام: على الآيفون بعد إضافة التطبيق إلى الشاشة الرئيسية فقط.
@@ -228,5 +233,5 @@
     if (/^(tel|sms|mailto):/.test(url)) location.href = url; else window.open(url, '_blank', 'noopener');
   }
 
-  window.Raseed = { ios, installed, device: model(), share, save, showPdf, beep, open, version, update, pushState, pushKey, askPush, subscribe, unsubscribe, notify, taps, step, failed, pass };
+  window.Raseed = { ios, installed, device: model(), share, save, showPdf, beep, arm, open, version, update, pushState, pushKey, askPush, subscribe, unsubscribe, notify, taps, step, progress, waiting, keep, failed, pass };
 })();
