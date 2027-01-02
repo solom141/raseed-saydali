@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رصيد صيدلي | إدارة الصيدلية من هاتفك</title>
+<meta name="description" content="مبيعات وأرباح ومخزون وموردون وديون في تطبيق واحد، مع تنبيه للنواقص وقرب الانتهاء، وبحث يدلّ الناس على الدواء عندك. يعمل دون إنترنت على أندرويد.">
+<meta name="theme-color" content="#0B5E60">
+<meta property="og:type" content="website">
+<meta property="og:title" content="رصيد صيدلي: صيدليتك كلها في هاتفك">
+<meta property="og:description" content="مبيعات ومخزون وديون وأرباح في تطبيق واحد، يعمل دون إنترنت.">
+<meta property="og:image" content="https://solom141.github.io/raseed-saydali/og.jpg">
+<meta property="og:url" content="https://solom141.github.io/raseed-saydali">
+<link rel="icon" href="icon.png">
+<link rel="preload" href="gess-b.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="home.webp" as="image" fetchpriority="high">
+<style>
+@font-face{font-family:Mont;src:url(mont-r.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+20-7E}
+@font-face{font-family:Mont;src:url(mont-b.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+20-7E}
+@font-face{font-family:MontL;src:url(mont-l.woff2) format("woff2");font-display:swap;unicode-range:U+20-7E}
+@font-face{font-family:GessLight;src:url(gess-l.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Gess;src:url(gess-m.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Gess;src:url(gess-b.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--ink:#0D1220;--teal:#14B8A6;--blue:#0284C7;--act:#0F766E;--mut:#566275;--line:#DDE5EC;--mist:#EEF5F6;--field:linear-gradient(125deg,#0B6B62 0%,#0A5F78 48%,#07528A 100%);--red:#D93A3F;--amb:#B86200;color-scheme:light}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:92px}
+body{font:400 17px/1.8 Mont,Gess,Tahoma,sans-serif;color:var(--ink);background:#fff;overflow-x:clip}
+a{color:inherit}img{display:block;max-width:100%;height:auto}
+b,strong,h1,h2,h3{font-weight:700}
+svg.i{width:1.25em;height:1.25em;fill:currentColor;flex:none}
+.w{width:min(1200px,100% - 40px);margin-inline:auto}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:12px}
+h2{font-size:clamp(29px,7vw,46px);line-height:1.32;text-wrap:balance}
+.sub{font-size:clamp(17px,2.2vw,19px);color:var(--mut);margin-top:14px;max-width:37em}
+section{padding:clamp(52px,7.5vw,96px) 0}
+
+/* زجاج */
+.glass{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.1),0 22px 48px rgba(3,26,48,.24);border-radius:26px;color:#fff}
+@supports (backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px)){.glass{-webkit-backdrop-filter:blur(16px) saturate(125%) brightness(.86);backdrop-filter:blur(16px) saturate(125%) brightness(.86)}}
+
+/* الشريط العلوي */
+.nav{position:fixed;inset:12px 0 auto;z-index:20}
+.nav .in{display:flex;align-items:center;gap:8px;padding:8px 18px 8px 8px;border-radius:22px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 #fff,0 10px 34px rgba(6,40,66,.16);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:18px;text-decoration:none;white-space:nowrap;margin-inline-end:auto}
+.brand img{width:32px;height:32px}
+.nav .l{display:none;text-decoration:none;padding:9px 13px;border-radius:12px;font-size:15.5px}
+.nav .l:hover{background:rgba(15,118,110,.1)}
+.nav .go{background:var(--ink);color:#fff;text-decoration:none;font-weight:700;padding:10px 18px;border-radius:15px;font-size:16px;min-height:44px;display:flex;align-items:center}
+
+/* الواجهة */
+.hero{background:var(--field);color:#fff;position:relative;overflow:hidden;padding:116px 0 0}
+.hero .w{display:grid;gap:30px;position:relative}
+h1{font-size:clamp(37px,10.2vw,68px);line-height:1.24;text-wrap:balance}
+.hero p.lead{margin-top:18px;font-size:clamp(17.5px,2.3vw,20.5px);color:#DDF1F3;max-width:31em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:64px;padding:10px 32px;border-radius:21px;background:#fff;color:#0A4F5A;font-weight:700;font-size:20px;text-decoration:none;box-shadow:0 14px 34px rgba(2,24,44,.28)}
+.btn:hover{background:#EAFBF8}.btn:active{transform:translateY(1px)}
+/* زرّا التحميل */
+.dl{display:grid;gap:12px;width:100%;max-width:410px}
+.get{margin-top:26px}
+.os{display:flex;align-items:stretch;min-height:66px;border-radius:21px;overflow:hidden;text-decoration:none;font-weight:700;color:#fff}
+.os>span{display:flex;align-items:center;justify-content:center;gap:11px;padding:10px 16px}
+.os .m{flex:1;font-size:20px}
+.os .p{flex:0 0 142px;font-size:17px;border-inline-start:1px solid}
+.os .p svg{width:27px;height:27px}
+.os.on{background:#fff;color:#0A4F5A;box-shadow:0 14px 34px rgba(2,24,44,.28)}
+.os.on .p{background:#E3F8EC;color:#0B7A43;border-color:#CDEFDB}
+.os.on:hover{background:#F1FCFA}.os.on:active{transform:translateY(1px)}
+.os.off{cursor:not-allowed;-webkit-user-select:none;user-select:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.24);color:#D3E6EC;-webkit-backdrop-filter:blur(14px) saturate(60%);backdrop-filter:blur(14px) saturate(60%)}
+.os.off .m{font-size:17.5px}
+.os.off .p{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18);opacity:.72}
+.meta{margin-top:13px;font-size:15px;color:#C6E3E8}
+.note{display:none;margin-top:14px;background:#FFF3D9;color:#553700;border-radius:16px;padding:13px 16px;font-size:15.5px;max-width:420px}.note a{font-weight:700}
+.stage{position:relative;height:560px;margin-top:6px}
+.cap{position:absolute;width:780px;height:330px;border-radius:200px;top:120px;left:50%;margin-left:-390px;transform:rotate(-45deg);overflow:hidden;background:linear-gradient(90deg,#17C3B0 0 50%,#0A94DB 50% 100%);box-shadow:inset 0 30px 50px rgba(255,255,255,.38),inset 0 -40px 60px rgba(0,40,70,.35),0 50px 90px rgba(0,22,44,.35)}
+.cap::before{content:"";position:absolute;inset:26px 90px auto;height:60px;border-radius:60px;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.04))}
+.cap::after{content:"";position:absolute;inset:0 50% 0 auto;width:3px;background:rgba(255,255,255,.35)}
+.phone{position:relative;border-radius:46px;background:#0B1120;padding:10px;box-shadow:0 0 0 1.5px #3A4864,0 34px 70px rgba(2,20,40,.42)}
+.phone div{border-radius:37px;overflow:hidden;background:linear-gradient(90deg,#e2edf0,#ddecf0,#d1eaeb,#c0e7e5,#ade2de);padding-top:22px;position:relative}
+.phone div::before{content:"";position:absolute;top:8px;left:50%;width:74px;height:16px;margin-left:-37px;border-radius:20px;background:#0B1120}
+.stage .phone{position:absolute;width:272px;left:50%;margin-left:-136px;top:0}
+.txt{position:relative;z-index:2}
+.chip{background:linear-gradient(160deg,rgba(16,112,128,.72),rgba(5,58,92,.78));position:absolute;display:flex;align-items:center;gap:11px;padding:11px 15px;border-radius:20px;font-size:14.5px;line-height:1.45;white-space:nowrap}
+.chip svg{width:25px;height:25px}.chip b{display:block;font-size:16.5px}
+.chip.a{top:88px;right:-8px}.chip.b{top:352px;left:-10px}.chip.c{top:462px;right:-8px}
+
+/* بحث الناس */
+.find .w{display:grid;gap:38px;align-items:center}
+.demo{background:var(--field);border-radius:36px;padding:clamp(18px,4vw,40px);position:relative;overflow:hidden}
+.q{display:flex;align-items:center;gap:12px;padding:14px 18px;font-size:18px;position:relative}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;position:relative}
+.picks button{font:700 15.5px/1 Mont,Gess,sans-serif;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);border-radius:14px;padding:0 16px;min-height:44px;cursor:pointer}
+.picks button[aria-pressed=true]{background:#fff;color:#0A4F5A;border-color:#fff}
+.res{background:#fff;color:var(--ink);border-radius:24px;padding:18px;position:relative;box-shadow:0 20px 44px rgba(3,26,48,.26)}
+.res .t{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.res .t b{font-size:19px;display:block;line-height:1.4}.res .t span{color:var(--mut);font-size:15px}
+.res .t .ok{background:#DDF6EE;color:#08614F;border-radius:12px;padding:5px 12px;font-weight:700;font-size:14.5px;white-space:nowrap}
+.res hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.res p{display:flex;gap:9px;align-items:center;font-size:16px}.res p svg{color:var(--act)}
+.res .acts{display:flex;gap:10px;margin-top:14px}
+.res .acts span{flex:1;display:flex;gap:9px;justify-content:center;align-items:center;min-height:48px;border-radius:15px;background:var(--act);color:#fff;font-weight:700}
+.res .acts span+span{flex:0 0 52px;background:#1FA855}
+.eg{font-size:13.5px;color:#C6E3E8;margin-top:12px;position:relative}
+.pts{list-style:none;padding:0;margin-top:26px;display:grid;gap:16px}
+.pts li{display:grid;grid-template-columns:30px 1fr;gap:13px}
+.pts svg{width:27px;height:27px;color:var(--act);margin-top:2px}
+.pts b{display:block;line-height:1.5}.pts span{color:var(--mut);font-size:16.3px;display:block;line-height:1.7}
+
+/* المال */
+.money{background:var(--ink);color:#fff;position:relative;overflow:hidden}
+.money .sub{color:#AFBED0}
+.money .w{display:grid;gap:40px;align-items:center;position:relative}
+.ledw{position:relative}
+.glow{position:absolute;width:640px;height:250px;border-radius:200px;transform:rotate(-38deg);background:linear-gradient(90deg,#11907F 50%,#086AA3 50%);left:50%;margin-left:-320px;top:130px;box-shadow:inset 0 26px 44px rgba(255,255,255,.22),inset 0 -30px 50px rgba(0,20,40,.5)}
+.led{background:linear-gradient(160deg,rgba(70,92,120,.5),rgba(16,30,52,.58));position:relative;padding:clamp(18px,3.4vw,32px)}
+.led .tot{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.led .tot b{font-size:clamp(38px,8vw,54px);line-height:1.1;display:block}
+.led .tot span{font-size:15px;color:#DCE9F1}
+.led .pr b{font-size:25px;color:#8FF0DD}
+.bar{display:flex;height:16px;border-radius:12px;overflow:hidden;margin:20px 0 8px;gap:3px}
+.led table{width:100%;border-collapse:collapse;font-size:16px}
+.led td{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.18)}.led tr:last-child td{border:0;padding-bottom:0}
+.led td:nth-child(n+2){text-align:left;white-space:nowrap}.led td:nth-child(2){font-weight:700}
+.led td:last-child{color:#BDF7EA;font-size:15px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:4px;margin-inline-end:9px}
+.debt{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-top:12px;padding:16px clamp(18px,3.4vw,32px);background:linear-gradient(160deg,rgba(150,98,28,.5),rgba(52,34,20,.6))}
+.debt span{font-size:15px;color:#F3E2C8}.debt b{display:block;font-size:30px;line-height:1.2}.debt .pr b{font-size:21px;color:#FFD08A}
+.money .pts svg{color:#3FDCC6}.money .pts span{color:#AFBED0}
+
+/* قسم بهاتف */
+.duo{display:grid;gap:34px;align-items:center}
+.crop{height:440px;overflow:hidden;justify-self:center;width:min(300px,80vw);border-radius:46px 46px 0 0;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
+
+/* المخزون */
+.stock{background:linear-gradient(160deg,#DFF5F1,#DCEEF8)}
+.two{display:grid;gap:16px;margin-top:30px}
+.pane{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff,0 24px 50px rgba(8,62,84,.12);border-radius:30px;padding:clamp(20px,3vw,30px)}
+.pane h3{font-size:22px;line-height:1.45;display:flex;gap:11px;align-items:center}
+.pane h3 svg{width:29px;height:29px}
+.rows{margin-top:18px;display:grid;gap:15px}
+.rows .r{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline}
+.rows b{font-size:16.5px}.rows em{font-style:normal;font-weight:700;font-size:15.5px}
+.trk{grid-column:1/-1;height:9px;border-radius:9px;background:rgba(13,18,32,.09);overflow:hidden}
+.trk i{display:block;height:100%;border-radius:9px}
+.ball{position:absolute;width:420px;height:180px;border-radius:120px;background:linear-gradient(90deg,#0E9687 50%,#0877B5 50%);transform:rotate(-38deg);top:-30px;left:-120px;box-shadow:inset 0 16px 30px rgba(255,255,255,.35)}
+/* الباقي */
+.more{background:var(--mist)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}
+.grid div{display:flex;align-items:center;gap:11px;padding:14px;min-height:62px;border-radius:18px;background:#fff;border:1px solid #DCE8EC;font-weight:700;font-size:15.5px;line-height:1.45}
+.grid svg{width:25px;height:25px;color:var(--act)}
+
+.steps{list-style:none;padding:0;display:grid;gap:14px;counter-reset:s;margin-top:26px}
+.steps li{counter-increment:s;display:flex;align-items:center;gap:15px;font-weight:700;font-size:17.5px;line-height:1.5}
+.steps li::before{content:counter(s);width:46px;height:46px;flex:none;border-radius:16px;background:#DDF4F0;color:var(--act);display:grid;place-items:center;font-size:20px}
+.faq{display:grid;gap:14px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;font-weight:700;font-size:18.5px;padding:18px 0;min-height:56px;line-height:1.5}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:11px;height:11px;border:solid var(--act);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin-inline-end:6px;flex:none}
+details[open] summary::after{transform:rotate(-135deg)}
+details p{padding:0 0 20px;color:var(--mut);max-width:42em}
+
+.end{background:var(--field);color:#fff;position:relative;overflow:hidden;text-align:center;padding:clamp(70px,10vw,120px) 0 34px}
+.end .w{position:relative}.end h2{max-width:16em;margin-inline:auto}
+.end .dl{margin:28px auto 0;text-align:start}
+.end .cap{opacity:.34;top:30px;left:0;margin-left:-320px}
+.end .wa{display:inline-flex;gap:9px;align-items:center;margin-top:26px;font-weight:700;min-height:44px}
+.qr{display:none}
+.by{margin-top:64px;padding-top:26px;border-top:1px solid rgba(255,255,255,.22);font-size:14.5px;color:#C6E3E8;line-height:2}
+.by{font-family:MontL,GessLight,sans-serif;font-size:11.5px;line-height:1.8;color:rgba(255,255,255,.62)}
+
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}.chip.a{right:6%}.chip.b{left:6%}.chip.c{right:8%}.two{grid-template-columns:1fr 1fr}}
+@media(min-width:960px){
+.nav .l{display:block}
+.hero{padding-top:128px}
+.hero .w{grid-template-columns:1.12fr .88fr;align-items:center;min-height:660px}
+.hero .txt{padding-bottom:70px}
+.stage{height:640px;align-self:end}.stage .phone{width:318px;margin-left:-159px;top:10px}
+.cap{width:900px;height:330px;margin-left:-520px;top:190px}
+.chip.a{top:120px;right:-30px}.chip.b{top:420px;left:-34px}.chip.c{top:540px;right:-26px}
+.find .w{grid-template-columns:1fr 1.02fr;gap:72px}
+.money .w{grid-template-columns:1.05fr .95fr;gap:72px}
+.money .tx{order:2}
+.duo{grid-template-columns:1fr 1fr;gap:72px}.crop{height:500px;width:330px}
+.grid{grid-template-columns:repeat(4,1fr);gap:14px}
+.steps{grid-template-columns:repeat(3,1fr);gap:28px}
+.faq{grid-template-columns:.7fr 1.3fr;gap:72px}
+.qr{display:inline-flex;align-items:center;gap:16px;margin-top:22px;font-size:15.5px;text-align:start;padding:12px 12px 12px 22px;border-radius:22px;line-height:1.7}
+.qr img{width:92px;height:92px;background:#fff;border-radius:14px;padding:6px}
+}
+@media(prefers-reduced-motion:no-preference){@keyframes f{50%{transform:rotate(-43deg) translateY(-14px)}}.hero .cap{animation:f 14s ease-in-out infinite}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="download-simple-bold" viewBox="0 0 256 256"><path d="M228,144v64a12,12,0,0,1-12,12H40a12,12,0,0,1-12-12V144a12,12,0,0,1,24,0v52H204V144a12,12,0,0,1,24,0Zm-108.49,8.49a12,12,0,0,0,17,0l40-40a12,12,0,0,0-17-17L140,115V32a12,12,0,0,0-24,0v83L96.49,95.51a12,12,0,0,0-17,17Z"/></symbol><symbol id="android-logo-fill" viewBox="0 0 256 256"><path d="M207.06,80.67c-.74-.74-1.49-1.46-2.24-2.17l24.84-24.84a8,8,0,0,0-11.32-11.32l-26,26a111.43,111.43,0,0,0-128.55.19L37.66,42.34A8,8,0,0,0,26.34,53.66L51.4,78.72A113.38,113.38,0,0,0,16,161.13V184a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V160A111.25,111.25,0,0,0,207.06,80.67ZM92,160a12,12,0,1,1,12-12A12,12,0,0,1,92,160Zm72,0a12,12,0,1,1,12-12A12,12,0,0,1,164,160Z"/></symbol><symbol id="clock-countdown-bold" viewBox="0 0 256 256"><path d="M236,137A108.13,108.13,0,1,1,119,20,12,12,0,0,1,121,44,84.12,84.12,0,1,0,212,135,12,12,0,1,1,236,137ZM116,76v52a12,12,0,0,0,12,12h52a12,12,0,0,0,0-24H140V76a12,12,0,0,0-24,0Zm92,20a16,16,0,1,0-16-16A16,16,0,0,0,208,96ZM176,64a16,16,0,1,0-16-16A16,16,0,0,0,176,64Z"/></symbol><symbol id="apple-logo-fill" viewBox="0 0 256 256"><path d="M128.23,30A40,40,0,0,1,167,0h1a8,8,0,0,1,0,16h-1a24,24,0,0,0-23.24,18,8,8,0,1,1-15.5-4ZM223.3,169.59a8.07,8.07,0,0,0-2.8-3.4C203.53,154.53,200,134.64,200,120c0-17.67,13.47-33.06,21.5-40.67a8,8,0,0,0,0-11.62C208.82,55.74,187.82,48,168,48a72.23,72.23,0,0,0-40,12.13,71.56,71.56,0,0,0-90.71,9.09A74.63,74.63,0,0,0,16,123.4a127,127,0,0,0,40.14,89.73A39.8,39.8,0,0,0,83.59,224h87.68a39.84,39.84,0,0,0,29.12-12.57,125,125,0,0,0,17.82-24.6C225.23,174,224.33,172,223.3,169.59Z"/></symbol><symbol id="hourglass-medium-fill" viewBox="0 0 256 256"><path d="M200,75.64V40a16,16,0,0,0-16-16H72A16,16,0,0,0,56,40V76a16.07,16.07,0,0,0,6.4,12.8L114.67,128,62.4,167.2A16.07,16.07,0,0,0,56,180v36a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V180.36a16.09,16.09,0,0,0-6.35-12.77L141.27,128l52.38-39.59A16.09,16.09,0,0,0,200,75.64ZM184,180.36V216H72V180l48-36v24a8,8,0,0,0,16,0V144.08Zm0-104.72L178.23,80H77.33L72,76V40H184Z"/></symbol><symbol id="trend-up-bold" viewBox="0 0 256 256"><path d="M244,56v64a12,12,0,0,1-24,0V85l-75.51,75.52a12,12,0,0,1-17,0L96,129,32.49,192.49a12,12,0,0,1-17-17l72-72a12,12,0,0,1,17,0L136,135l67-67H168a12,12,0,0,1,0-24h64A12,12,0,0,1,244,56Z"/></symbol><symbol id="bell-ringing-fill" viewBox="0 0 256 256"><path d="M224,71.1a8,8,0,0,1-10.78-3.42,94.13,94.13,0,0,0-33.46-36.91,8,8,0,1,1,8.54-13.54,111.46,111.46,0,0,1,39.12,43.09A8,8,0,0,1,224,71.1ZM35.71,72a8,8,0,0,0,7.1-4.32A94.13,94.13,0,0,1,76.27,30.77a8,8,0,1,0-8.54-13.54A111.46,111.46,0,0,0,28.61,60.32,8,8,0,0,0,35.71,72Zm186.1,103.94A16,16,0,0,1,208,200H167.2a40,40,0,0,1-78.4,0H48a16,16,0,0,1-13.79-24.06C43.22,160.39,48,138.28,48,112a80,80,0,0,1,160,0C208,138.27,212.78,160.38,221.81,175.94ZM150.62,200H105.38a24,24,0,0,0,45.24,0Z"/></symbol><symbol id="magnifying-glass-bold" viewBox="0 0 256 256"><path d="M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z"/></symbol><symbol id="storefront-fill" viewBox="0 0 256 256"><path d="M231.69,93.81,217.35,43.6A16.07,16.07,0,0,0,202,32H54A16.07,16.07,0,0,0,38.65,43.6L24.31,93.81A7.94,7.94,0,0,0,24,96v16a40,40,0,0,0,16,32v72a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V144a40,40,0,0,0,16-32V96A7.94,7.94,0,0,0,231.69,93.81ZM88,112a24,24,0,0,1-35.12,21.26,7.88,7.88,0,0,0-1.82-1.06A24,24,0,0,1,40,112v-8H88Zm64,0a24,24,0,0,1-48,0v-8h48Zm64,0a24,24,0,0,1-11.07,20.2,8.08,8.08,0,0,0-1.8,1.05A24,24,0,0,1,168,112v-8h48Z"/></symbol><symbol id="seal-check-fill" viewBox="0 0 256 256"><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-52.2,6.84-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"/></symbol><symbol id="map-pin-fill" viewBox="0 0 256 256"><path d="M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132.17,83.41,134.55a8,8,0,0,0,9.18,0C136,236.17,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,56a32,32,0,1,1-32,32A32,32,0,0,1,128,72Z"/></symbol><symbol id="phone-fill" viewBox="0 0 256 256"><path d="M231.88,175.08A56.26,56.26,0,0,1,176,224C96.6,224,32,159.4,32,80A56.26,56.26,0,0,1,80.92,24.12a16,16,0,0,1,16.62,9.52l21.12,47.15,0,.12A16,16,0,0,1,117.39,96c-.18.27-.37.52-.57.77L96,121.45c7.49,15.22,23.41,31,38.83,38.51l24.34-20.71a8.12,8.12,0,0,1,.75-.56,16,16,0,0,1,15.17-1.4l.13.06,47.11,21.11A16,16,0,0,1,231.88,175.08Z"/></symbol><symbol id="whatsapp-logo-fill" viewBox="0 0 256 256"><path d="M152.58,145.23l23,11.48A24,24,0,0,1,152,176a72.08,72.08,0,0,1-72-72A24,24,0,0,1,99.29,80.46l11.48,23L101,118a8,8,0,0,0-.73,7.51,56.47,56.47,0,0,0,30.15,30.15A8,8,0,0,0,138,155ZM232,128A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-40,24a8,8,0,0,0-4.42-7.16l-32-16a8,8,0,0,0-8,.5l-14.69,9.8a40.55,40.55,0,0,1-16-16l9.8-14.69a8,8,0,0,0,.5-8l-16-32A8,8,0,0,0,104,64a40,40,0,0,0-40,40,88.1,88.1,0,0,0,88,88A40,40,0,0,0,192,152Z"/></symbol><symbol id="wifi-slash-bold" viewBox="0 0 256 256"><path d="M216.88,207.93a12,12,0,1,1-17.76,16.14L147.78,167.6a56.06,56.06,0,0,0-52.71,7.1,12,12,0,0,1-14.14-19.4,79.35,79.35,0,0,1,41.92-15.12L103.51,118.9a104.18,104.18,0,0,0-40.06,19.55,12,12,0,0,1-14.9-18.81A128.46,128.46,0,0,1,85.61,99.21l-17.31-19a151.14,151.14,0,0,0-36.68,22.28A12,12,0,1,1,16.39,83.91a175.52,175.52,0,0,1,35-22.38L39.12,48.07A12,12,0,1,1,56.88,31.93ZM128,188a16,16,0,1,0,16,16A16,16,0,0,0,128,188Zm64.55-49.55a12,12,0,0,0,14.9-18.81A127.27,127.27,0,0,0,170,99.05a12,12,0,0,0-7.87,22.67A103.62,103.62,0,0,1,192.55,138.45Zm47.06-54.54A176.33,176.33,0,0,0,128,44c-3.94,0-7.93.13-11.86.39a12,12,0,1,0,1.59,24c3.4-.23,6.86-.34,10.27-.34a152.24,152.24,0,0,1,96.38,34.46,12,12,0,1,0,15.23-18.55Z"/></symbol><symbol id="users-three-fill" viewBox="0 0 256 256"><path d="M64.12,147.8a4,4,0,0,1-4,4.2H16a8,8,0,0,1-7.8-6.17,8.35,8.35,0,0,1,1.62-6.93A67.79,67.79,0,0,1,37,117.51a40,40,0,1,1,66.46-35.8,3.94,3.94,0,0,1-2.27,4.18A64.08,64.08,0,0,0,64,144C64,145.28,64,146.54,64.12,147.8Zm182-8.91A67.76,67.76,0,0,0,219,117.51a40,40,0,1,0-66.46-35.8,3.94,3.94,0,0,0,2.27,4.18A64.08,64.08,0,0,1,192,144c0,1.28,0,2.54-.12,3.8a4,4,0,0,0,4,4.2H240a8,8,0,0,0,7.8-6.17A8.33,8.33,0,0,0,246.17,138.89Zm-89,43.18a48,48,0,1,0-58.37,0A72.13,72.13,0,0,0,65.07,212,8,8,0,0,0,72,224H184a8,8,0,0,0,6.93-12A72.15,72.15,0,0,0,157.19,182.07Z"/></symbol><symbol id="truck-fill" viewBox="0 0 256 256"><path d="M255.43,117l-14-35A15.93,15.93,0,0,0,226.58,72H192V64a8,8,0,0,0-8-8H32A16,16,0,0,0,16,72V184a16,16,0,0,0,16,16H49a32,32,0,0,0,62,0h50a32,32,0,0,0,62,0h17a16,16,0,0,0,16-16V120A8.13,8.13,0,0,0,255.43,117ZM80,208a16,16,0,1,1,16-16A16,16,0,0,1,80,208ZM32,136V72H176v64Zm160,72a16,16,0,1,1,16-16A16,16,0,0,1,192,208Zm0-96V88h34.58l9.6,24Z"/></symbol><symbol id="clock-user-fill" viewBox="0 0 256 256"><path d="M136,72v43.06l36.42-18.22a8,8,0,1,1,7.16,14.32l-48,24A8,8,0,0,1,120,128V72a8,8,0,0,1,16,0Zm-8,144a88,88,0,1,1,88-88,8,8,0,0,0,16,0A104,104,0,1,0,128,232a8,8,0,0,0,0-16Zm86.62-17.38a32,32,0,1,0-45.24,0A40,40,0,0,0,152.27,222,8,8,0,0,0,160,232h64a8,8,0,0,0,7.73-10.06A40,40,0,0,0,214.62,198.62Z"/></symbol><symbol id="money-fill" viewBox="0 0 256 256"><path d="M168,128a40,40,0,1,1-40-40A40,40,0,0,1,168,128Zm80-64V192a8,8,0,0,1-8,8H16a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H240A8,8,0,0,1,248,64Zm-16,46.35A56.78,56.78,0,0,1,193.65,72H62.35A56.78,56.78,0,0,1,24,110.35v35.3A56.78,56.78,0,0,1,62.35,184h131.3A56.78,56.78,0,0,1,232,145.65Z"/></symbol><symbol id="shield-warning-fill" viewBox="0 0 256 256"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.27,47,25.53a8,8,0,0,0,4.2,0c1-.26,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40ZM120,96a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,88a12,12,0,1,1,12-12A12,12,0,0,1,128,184Z"/></symbol><symbol id="file-pdf-fill" viewBox="0 0 256 256"><path d="M44,120H212a4,4,0,0,0,4-4V88a8,8,0,0,0-2.34-5.66l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40v76A4,4,0,0,0,44,120ZM152,44l44,44H152Zm72,108.53a8.18,8.18,0,0,1-8.25,7.47H192v16h15.73a8.17,8.17,0,0,1,8.25,7.47,8,8,0,0,1-8,8.53H192v15.73a8.17,8.17,0,0,1-7.47,8.25,8,8,0,0,1-8.53-8V152a8,8,0,0,1,8-8h32A8,8,0,0,1,224,152.53ZM64,144H48a8,8,0,0,0-8,8v55.73A8.17,8.17,0,0,0,47.47,216,8,8,0,0,0,56,208v-8h7.4c15.24,0,28.14-11.92,28.59-27.15A28,28,0,0,0,64,144Zm-.35,40H56V160h8a12,12,0,0,1,12,13.16A12.25,12.25,0,0,1,63.65,184ZM128,144H112a8,8,0,0,0-8,8v56a8,8,0,0,0,8,8h15.32c19.66,0,36.21-15.48,36.67-35.13A36,36,0,0,0,128,144Zm-.49,56H120V160h8a20,20,0,0,1,20,20.77C147.58,191.59,138.34,200,127.51,200Z"/></symbol><symbol id="microsoft-excel-logo-fill" viewBox="0 0 256 256"><path d="M200,24H72A16,16,0,0,0,56,40V64H40A16,16,0,0,0,24,80v96a16,16,0,0,0,16,16H56v24a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V40A16,16,0,0,0,200,24ZM72,160a8,8,0,0,1-6.15-13.12L81.59,128,65.85,109.12a8,8,0,0,1,12.3-10.24L92,115.5l13.85-16.62a8,8,0,1,1,12.3,10.24L102.41,128l15.74,18.88a8,8,0,0,1-12.3,10.24L92,140.5,78.15,157.12A8,8,0,0,1,72,160Zm56,56H72V192h56Zm0-152H72V40h56Zm72,152H144V192a16,16,0,0,0,16-16v-8h40Zm0-64H160V104h40Zm0-64H160V80a16,16,0,0,0-16-16V40h56Z"/></symbol><symbol id="cloud-check-fill" viewBox="0 0 256 256"><path d="M247.93,124.52C246.11,77.54,207.07,40,160.06,40A88.1,88.1,0,0,0,81.29,88.67h0A87.48,87.48,0,0,0,72,127.73,8.18,8.18,0,0,1,64.57,136,8,8,0,0,1,56,128a103.66,103.66,0,0,1,5.34-32.92,4,4,0,0,0-4.75-5.18A64.09,64.09,0,0,0,8,152c0,35.19,29.75,64,65,64H160A88.09,88.09,0,0,0,247.93,124.52Zm-50.27-6.86-48,48a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L144,148.69l42.34-42.35a8,8,0,0,1,11.32,11.32Z"/></symbol><symbol id="fingerprint-bold" viewBox="0 0 256 256"><path d="M160,128a224.48,224.48,0,0,1-26.37,105.54,12,12,0,1,1-21.16-11.32A200.33,200.33,0,0,0,136,128a8,8,0,0,0-16,0,12,12,0,0,1-24,0,32,32,0,0,1,64,0ZM128,56a12,12,0,1,0,0,24,48.05,48.05,0,0,1,48,48c0,7.62-.36,15.32-1.07,22.87A12,12,0,0,0,185.74,164c.38,0,.76,0,1.14,0a12,12,0,0,0,11.93-10.87c.79-8.3,1.18-16.76,1.18-25.13A72.08,72.08,0,0,0,128,56ZM96,92.23A12,12,0,0,0,80,74.35,72.1,72.1,0,0,0,56,128a120.11,120.11,0,0,1-15.12,58.37,12,12,0,0,0,21,11.69A144.14,144.14,0,0,0,80,128,48.08,48.08,0,0,1,96,92.23Zm10.1,64.1a12,12,0,0,0-14.46,8.9,158.61,158.61,0,0,1-18.88,45.86,12,12,0,0,0,20.5,12.48A182.86,182.86,0,0,0,115,170.79,12,12,0,0,0,106.1,156.33Zm76.73,24.07A12,12,0,0,0,168.19,189a241.5,241.5,0,0,1-8,24.87,12,12,0,0,0,6.91,15.49,11.76,11.76,0,0,0,4.29.8,12,12,0,0,0,11.21-7.71,260.2,260.2,0,0,0,8.79-27.37A12,12,0,0,0,182.83,180.4ZM128,16A112.12,112.12,0,0,0,16,127.44c0,.19,0,.38,0,.57a79.81,79.81,0,0,1-5,27.82,12,12,0,1,0,22.5,8.35A103.59,103.59,0,0,0,40,128.58c0-.19,0-.38,0-.57a88,88,0,0,1,176-.5c0,.16,0,.33,0,.5a282.12,282.12,0,0,1-6.74,61.38,12,12,0,0,0,9.09,14.33A11.84,11.84,0,0,0,221,204a12,12,0,0,0,11.7-9.38A305.87,305.87,0,0,0,240,128.55c0-.18,0-.36,0-.54A112.13,112.13,0,0,0,128,16Z"/></symbol><symbol id="moon-fill" viewBox="0 0 256 256"><path d="M235.54,150.21a104.84,104.84,0,0,1-37,52.91A104,104,0,0,1,32,120,103.09,103.09,0,0,1,52.88,57.48a104.84,104.84,0,0,1,52.91-37,8,8,0,0,1,10,10,88.08,88.08,0,0,0,109.8,109.8,8,8,0,0,1,10,10Z"/></symbol></svg>
+<nav class="nav" aria-label="أقسام الصفحة"><div class="w in">
+  <a class="brand" href="#top"><img src="icon.png" alt="" width="32" height="32">رصيد صيدلي</a>
+  <a class="l" href="#money">الأرباح</a><a class="l" href="#sales">البيع</a><a class="l" href="#stock">المخزون</a><a class="l" href="#find">بحث الدواء</a><a class="l" href="#faq">أسئلة</a>
+  <a class="go" href="https://solom141.github.io/raseed-saydali/raseed-saydali.apk" aria-label="تحميل التطبيق لأندرويد">تحميل</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="w">
+  <div class="txt" id="download">
+    <h1>صيدليتك كلها في هاتفك</h1>
+    <p class="lead">مبيعات ومخزون وديون وأرباح في تطبيق واحد، يعمل دون إنترنت.</p>
+    <div class="get">
+    <div class="dl">
+      <a class="os on" href="https://solom141.github.io/raseed-saydali/raseed-saydali.apk" aria-label="تحميل الآن لهواتف أندرويد"><span class="m"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#download-simple-bold"/></svg>تحميل الآن</span><span class="p"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#android-logo-fill"/></svg>أندرويد</span></a>
+      <div class="os off" role="link" aria-disabled="true" aria-label="نسخة iOS ستتوفر قريباً"><span class="m"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#clock-countdown-bold"/></svg>سيتوفر قريباً</span><span class="p"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#apple-logo-fill"/></svg><bdi>iOS</bdi></span></div>
+    </div>
+      <p class="meta">فترة تجريبية مجانية. الإصدار 2.2.1.9، 30.8 ميغابايت.</p>
+      <p class="note" id="inapp">هذا المتصفح قد يمنع التحميل. <a id="chrome" href="#">افتح الصفحة في كروم</a> ثم اضغط «تحميل الآن».</p>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="cap" aria-hidden="true"></div>
+    <div class="phone"><div><img src="home.webp" width="720" height="1560" alt="الشاشة الرئيسية في رصيد صيدلي: المبيعات وتحصيلات الديون والديون، كل منها في مربع"></div></div>
+    <div class="chip glass a"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#hourglass-medium-fill"/></svg><span><b>3 أصناف</b>قاربت على الانتهاء</span></div>
+    <div class="chip glass b"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#trend-up-bold"/></svg><span><b>92.5 ₪</b>ربح مبيعات اليوم</span></div>
+    <div class="chip glass c"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#bell-ringing-fill"/></svg><span><b>3 نواقص</b>جاهزة للطلب</span></div>
+  </div>
+</div></header>
+
+<main>
+<section class="money" id="money"><div class="w">
+  <div class="tx">
+    <h2>تعرف ربحك كل يوم</h2>
+    <p class="sub">المبيعات في جهة والديون في جهة، ولكل منهما ربحه.</p>
+  </div>
+  <div class="ledw"><span class="glow" aria-hidden="true"></span>
+    <div class="led glass">
+      <div class="tot"><div><span>مبيعات الأسبوع</span><b>514.5 ₪</b></div><div class="pr"><span>ربحها</span><b>170.91 ₪</b></div></div>
+      <div class="bar" aria-hidden="true"><i style="width:44.8%;background:#3FDCC6"></i><i style="width:29.9%;background:#4DB8F0"></i><i style="width:25.3%;background:#B9A6FF"></i></div>
+      <table>
+        <tr><td><i class="dot" style="background:#3FDCC6"></i>نقداً</td><td>230.5 ₪</td></tr>
+        <tr><td><i class="dot" style="background:#4DB8F0"></i>حساب بنكي</td><td>154 ₪</td></tr>
+        <tr><td><i class="dot" style="background:#B9A6FF"></i>محفظة</td><td>130 ₪</td></tr>
+      </table>
+    </div>
+    <div class="debt glass"><div><span>الديون</span><b>374 ₪</b></div><div class="pr"><span>ربحها</span><b>98.09 ₪</b></div></div>
+  </div>
+</div></section>
+
+<section id="sales" style="padding-bottom:0"><div class="w duo">
+  <div>
+    <h2>امسح الباركود، وأصدر الفاتورة</h2>
+    <p class="sub">بالعلبة أو الشريط أو الحبة، نقداً أو على حساب أو على الدَّين، والمخزون يُخصم تلقائياً.</p>
+  </div>
+  <div class="crop"><div class="phone"><div><img loading="lazy" src="sale.webp" width="720" height="1560" alt="شاشة البيع: مسح الباركود وفاتورة من صنفين"></div></div></div>
+</div></section>
+
+<section class="stock" id="stock"><div class="w">
+  <h2>لا يفاجئك نقص ولا انتهاء</h2>
+  <p class="sub">تنبيه مبكر، وقائمة نواقص جاهزة للطلب من المورد.</p>
+  <div class="two">
+    <div class="pane">
+      <h3 style="color:var(--amb)"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#hourglass-medium-fill"/></svg>قاربت على الانتهاء</h3>
+      <div class="rows">
+        <div class="r"><b>بنادول 500 ملغ</b><em style="color:var(--red)">بقي 25 يوماً</em><div class="trk"><i style="width:28%;background:var(--red)"></i></div></div>
+        <div class="r"><b>أوجمنتين 1 غ</b><em style="color:var(--amb)">بقي 60 يوماً</em><div class="trk"><i style="width:67%;background:#E58A17"></i></div></div>
+      </div>
+    </div>
+    <div class="pane">
+      <h3 style="color:#07628F"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#bell-ringing-fill"/></svg>نواقص صيدليتك</h3>
+      <div class="rows">
+        <div class="r"><b>كونكور 5 ملغ</b><em style="color:#07628F">اطلب 10</em><div class="trk"><i style="width:17%;background:#0A7DB8"></i></div></div>
+        <div class="r"><b>أموكسيل 500 ملغ</b><em style="color:#07628F">اطلب 11</em><div class="trk"><i style="width:45%;background:#0A7DB8"></i></div></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="find" id="find"><div class="w">
+  <div>
+    <h2>ويجدك من يبحث عن دواء</h2>
+    <p class="sub">يكتب اسم الدواء، فتظهر له صيدليتك إن كان متوفراً عندك.</p>
+  </div>
+  <div class="demo"><span class="ball" aria-hidden="true"></span>
+    <div class="q glass"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#magnifying-glass-bold"/></svg><span id="qq">بنادول 500 ملغ</span></div>
+    <div class="picks" role="group" aria-label="جرّب البحث عن دواء"><button aria-pressed="true">بنادول</button><button aria-pressed="false">أوجمنتين</button><button aria-pressed="false">فيتامين سي</button></div>
+    <div class="res" aria-live="polite">
+      <div class="t"><div><b id="dn">بنادول 500 ملغ</b><span id="di">Paracetamol</span></div><span class="ok">متوفر</span></div>
+      <hr>
+      <p><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#storefront-fill"/></svg><b>صيدليتك</b><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#seal-check-fill"/></svg></p>
+      <p><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#map-pin-fill"/></svg>رفح، شارع البحر</p>
+      <div class="acts"><span><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#phone-fill"/></svg>اتصال</span><span><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#whatsapp-logo-fill"/></svg></span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="more" id="more"><div class="w">
+  <h2>وفيه أيضاً</h2>
+  <div class="grid">
+    <div><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#wifi-slash-bold"/></svg>يعمل دون إنترنت</div>
+    <div><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#users-three-fill"/></svg>صلاحيات لكل موظف</div>
+    <div><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#storefront-fill"/></svg>أكثر من صيدلية</div>
+    <div><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#truck-fill"/></svg>الموردون والطلبيات</div>
+    <div><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#clock-user-fill"/></svg>الورديات</div>
+    <div><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#money-fill"/></svg>الرواتب والمصاريف</div>
+    <div><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#shield-warning-fill"/></svg>الأدوية المراقبة</div>
+    <div><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#file-pdf-fill"/></svg>تقارير PDF</div>
+    <div><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#microsoft-excel-logo-fill"/></svg>استيراد من Excel</div>
+    <div><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#cloud-check-fill"/></svg>نسخ احتياطي تلقائي</div>
+    <div><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#fingerprint-bold"/></svg>قفل بالبصمة</div>
+    <div><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#moon-fill"/></svg>وضع ليلي</div>
+  </div>
+</div></section>
+
+<section id="install" style="padding-bottom:0"><div class="w">
+  <h2>التثبيت في ثلاث خطوات</h2>
+  <ol class="steps">
+    <li>حمّل الملف من زر أندرويد</li>
+    <li>افتحه واسمح بالتثبيت</li>
+    <li>أنشئ صيدليتك وابدأ البيع</li>
+  </ol>
+</div></section>
+
+<section id="faq"><div class="w faq">
+  <h2>أسئلة شائعة</h2>
+  <div>
+    <details><summary>هل يعمل عند انقطاع الإنترنت؟</summary><p>نعم، تبيع وتضيف كالمعتاد، وتُرفع التعديلات عند عودة الاتصال.</p></details>
+    <details><summary>هل يرى الموظف أرباحي؟</summary><p>لا، إلا إذا سمحت له. لكل موظف حساب وصلاحيات تحددها أنت.</p></details>
+    <details><summary>لدي إصدار سابق، هل أحذفه؟</summary><p>لا. ثبّت الجديد فوقه وتبقى بياناتك كما هي.</p></details>
+    <details><summary>ماذا لو ضاع هاتفي؟</summary><p>سجّل الدخول من هاتف آخر، وتعود بياناتك المُزامنة.</p></details>
+  </div>
+</div></section>
+</main>
+
+<footer class="end"><div class="cap" aria-hidden="true"></div><div class="w">
+  <h2>جرّبه اليوم مجاناً</h2>
+  <div class="dl">
+      <a class="os on" href="https://solom141.github.io/raseed-saydali/raseed-saydali.apk" aria-label="تحميل الآن لهواتف أندرويد"><span class="m"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#download-simple-bold"/></svg>تحميل الآن</span><span class="p"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#android-logo-fill"/></svg>أندرويد</span></a>
+      <div class="os off" role="link" aria-disabled="true" aria-label="نسخة iOS ستتوفر قريباً"><span class="m"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#clock-countdown-bold"/></svg>سيتوفر قريباً</span><span class="p"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#apple-logo-fill"/></svg><bdi>iOS</bdi></span></div>
+    </div>
+  <div class="qr glass"><span>تتصفح من حاسوب؟<br>امسح الرمز بكاميرا هاتفك.</span><img src="qr.png" alt="رمز QR لفتح هذه الصفحة" width="92" height="92"></div>
+  <br><a class="wa" href="https://wa.me/972598644680"><svg class="i" viewBox="0 0 256 256" aria-hidden="true"><use href="#whatsapp-logo-fill"/></svg>راسلنا على واتساب</a>
+  <p class="by"><span dir="ltr">Powered by Solom_141</span><br>م. محمد حسام عوض الله</p>
+</div></footer>
+<script>
+{const $=i=>document.getElementById(i),D=[['بنادول 500 ملغ','Paracetamol'],['أوجمنتين 1 غ','Amoxicillin + Clavulanic acid'],['فيتامين سي 1000 فوار','Ascorbic acid']];
+const B=[...document.querySelectorAll('.picks button')];
+B.forEach((b,i)=>b.onclick=()=>{B.forEach(x=>x.setAttribute('aria-pressed',x===b));$('qq').textContent=$('dn').textContent=D[i][0];$('di').textContent=D[i][1]});
+const u=navigator.userAgent;
+if(/Android/.test(u)&&/FBAN|FBAV|Instagram|; wv\)|Line\/|TikTok|musical_ly|Snapchat/.test(u)){$('inapp').style.display='block';$('chrome').href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end'}}
+</script>
+</body></html>
