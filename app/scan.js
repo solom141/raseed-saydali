@@ -19,9 +19,34 @@
   // رموز بلا رقم تحقق قوي: تُقبل بعد قراءتين متطابقتين.
   const WEAK = new Set(['Code39', 'Code39Std', 'Code39Ext', 'EAN8', 'UPCE']);
 
+  // الآيفون يعيد سؤال الإذن إذا أُغلقت الكاميرا ثم طُلبت دون ضغطة. لذلك: كاميرا
+  // واحدة للتطبيق كله، تُطلب داخل الضغطة نفسها، وتبقى جاهزة بضع دقائق بعد الإغلاق.
+  const KEEP = 5 * 60e3;
+  let camera = null, asking = null, users = 0, leave = 0, light = false;
+  const alive = () => camera && camera.getVideoTracks()[0].readyState === 'live';
+  function drop() { clearTimeout(leave); if (camera) camera.getTracks().forEach((t) => t.stop()); camera = null; }
+  function ask() {
+    if (alive()) return Promise.resolve(camera);
+    return asking = asking || navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } })
+      .then((s) => { camera = s; idle(); return s; }).finally(() => { asking = null; });
+  }
+  function idle() { clearTimeout(leave); if (users > 0) return; leave = setTimeout(drop, KEEP); if (camera) camera.getVideoTracks()[0].enabled = false; }
+  document.addEventListener('visibilitychange', () => { if (document.hidden && users === 0) drop(); });
+  // كل استدعاء يلغي ما قبله، فتُرسل الإعدادات معاً دائماً.
+  async function tune() {
+    const t = alive() && camera.getVideoTracks()[0]; if (!t) return false;
+    const c = t.getCapabilities ? t.getCapabilities() : {}, set = [];
+    if (c.zoom && c.zoom.max > 1) set.push({ zoom: Math.min(2, c.zoom.max) });
+    if (c.focusMode && c.focusMode.includes && c.focusMode.includes('continuous')) set.push({ focusMode: 'continuous' });
+    if (light || c.torch) set.push({ torch: light });
+    try { if (set.length) await t.applyConstraints({ advanced: set }); } catch (_) { return false; }
+    const now = t.getSettings ? t.getSettings().torch : undefined;
+    return !light || now === true || (now === undefined && !!c.torch);
+  }
+
   class Scan {
     constructor(video, found) {
-      this.video = video; this.found = found; this.on = false; this.hasTorch = false; this.turn = 0;
+      this.video = video; this.found = found; this.on = false; this.turn = 0;
       Object.assign(video, { muted: true, autoplay: true, playsInline: true }); video.setAttribute('playsinline', ''); video.setAttribute('muted', '');
       video.style.cssText = 'width:100%;height:100%;object-fit:cover;pointer-events:none;background:#0D1220';
       this.canvas = document.createElement('canvas'); this.ctx = this.canvas.getContext('2d', { willReadFrequently: true });
@@ -29,31 +54,25 @@
     // '' عند النجاح، أو 'denied' أو 'unavailable'.
     async start() {
       if (this.on) return '';
-      this.on = true; const run = this.run = {};
+      this.on = true; users++; clearTimeout(leave); const run = this.run = {};
       let stream;
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
-      } catch (e) { console.warn('camera', e && e.name); if (this.run === run) this.on = false; return e && e.name === 'NotAllowedError' ? 'denied' : 'unavailable'; }
-      if (this.run !== run || !this.on) { stream.getTracks().forEach((t) => t.stop()); return ''; }
-      this.stream = stream; const track = this.track = stream.getVideoTracks()[0];
-      const caps = track.getCapabilities ? track.getCapabilities() : {};
-      this.hasTorch = !!caps.torch;
-      const want = {};
-      if (caps.zoom && caps.zoom.max > 1) want.zoom = Math.min(2, caps.zoom.max);
-      if (caps.focusMode && caps.focusMode.includes && caps.focusMode.includes('continuous')) want.focusMode = 'continuous';
-      for (const k in want) try { await track.applyConstraints({ advanced: [{ [k]: want[k] }] }); } catch (_) {}
+      try { stream = await ask(); } catch (e) { console.warn('camera', e && e.name); if (this.run === run) this.stop(); return e && e.name === 'NotAllowedError' ? 'denied' : 'unavailable'; }
       if (this.run !== run) return '';
+      stream.getVideoTracks()[0].enabled = true;
       this.video.srcObject = stream;
       try { await this.video.play(); } catch (_) {}
-      this.loop(run);
+      await tune();
+      if (this.run === run) this.loop(run);
       return '';
     }
     stop() {
-      this.on = false; this.run = null; this.hasTorch = false;
-      if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
-      this.stream = this.track = null; this.video.srcObject = null;
+      if (!this.on) return;
+      this.on = false; this.run = null; this.video.srcObject = null; users--;
+      if (light && users === 0) { light = false; tune(); }
+      idle();
     }
-    async torch(v) { try { await this.track.applyConstraints({ advanced: [{ torch: v }] }); return true; } catch (_) { return false; } }
+    // false إن لم يسمح المتصفح بالكشاف على هذا الهاتف.
+    async torch(v) { light = v; const ok = await tune(); if (!ok) light = false; return ok; }
     grab(pass) {
       const v = this.video, vw = v.videoWidth, vh = v.videoHeight, bw = v.clientWidth, bh = v.clientHeight;
       if (!vw || !bw || !bh || v.readyState < 2) return null;
@@ -81,5 +100,7 @@
       }
     }
   }
+  // من الضغطة التي تفتح القارئ، قبل الانتقال إلى صفحته.
+  Scan.warm = () => { if (!alive() && navigator.mediaDevices) ask().catch(() => {}); };
   window.RaseedScan = Scan;
 })();

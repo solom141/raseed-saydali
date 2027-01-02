@@ -91,6 +91,29 @@
     } catch (e) { console.warn('pdf', e); close(); return share(copy, name, 'application/pdf'); }
   }
 
+  // قاعدة البيانات لنسخة واحدة. من يُفتح أخيراً يطلبها، والسابقة تتركها فوراً.
+  let pass = () => {};
+  try {
+    const me = Math.random(), line = new BroadcastChannel('raseed-one');
+    line.onmessage = (e) => { if (e.data !== me) { line.close(); document.documentElement.innerHTML = ''; location.replace(base + 'idle.html'); } };
+    pass = () => line.postMessage(me); pass();
+  } catch (_) {}
+  const TRY = 'raseed_retry';
+  // تعذّر البدء: إعادة واحدة تلقائية، ثم زر وسبب مختصر بدل الانتظار بلا نهاية.
+  function failed(why) {
+    if (!document.getElementById('splash')) return;
+    if (!sessionStorage.getItem(TRY)) { sessionStorage.setItem(TRY, '1'); location.reload(); return; }
+    const box = document.getElementById('slow'); if (!box || box.dataset.failed) return; box.dataset.failed = '1';
+    box.textContent = 'تعذّر فتح التطبيق. أغلقه بالكامل من شاشة التطبيقات المفتوحة ثم افتحه، أو اضغط إعادة المحاولة. بياناتك محفوظة.';
+    const b = document.createElement('button'); b.id = 'again'; b.textContent = 'إعادة المحاولة'; b.onclick = () => location.reload();
+    const s = document.createElement('small'); s.textContent = String(why).slice(0, 160); s.dir = 'ltr';
+    box.after(b, s);
+  }
+  // بدأ التطبيق ولم تظهر أول شاشة. التنزيل الأول قبل ذلك قد يطول على شبكة ضعيفة.
+  let watch = 0;
+  function started() { watch = setTimeout(() => failed('timeout'), 25000); }
+  addEventListener('flutter-first-frame', () => { clearTimeout(watch); sessionStorage.removeItem(TRY); });
+
   // تطبيق لا صفحة: لا تكبير. محرك Flutter يضع إطار عرض يسمح به، فيُعاد هنا.
   const VIEW = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
   const fixView = () => { for (const m of document.querySelectorAll('meta[name=viewport]')) if (m.content !== VIEW) m.content = VIEW; };
@@ -176,6 +199,6 @@
     if (/^(tel|sms|mailto):/.test(url)) location.href = url; else window.open(url, '_blank', 'noopener');
   }
 
-  window.Raseed = { ios, installed, device: model(), share, save, showPdf, beep, open, version, update, pushState, pushKey, askPush, subscribe, unsubscribe, notify, taps };
+  window.Raseed = { ios, installed, device: model(), share, save, showPdf, beep, open, version, update, pushState, pushKey, askPush, subscribe, unsubscribe, notify, taps, started, failed, pass };
   if ('serviceWorker' in navigator && !/[?&]nosw/.test(location.search)) window.addEventListener('load', () => navigator.serviceWorker.register(base + 'sw.js').catch((e) => console.warn('sw', e)));
 })();

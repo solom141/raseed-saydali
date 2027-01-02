@@ -6,7 +6,9 @@ html,body{margin:0;height:100%;background:#E4EFF1;overscroll-behavior:none;-webk
 #splash img{border-radius:25px;box-shadow:0 14px 40px rgba(2,24,44,.4)}
 #splash .bar{width:150px;height:5px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden}
 #splash .bar i{display:block;width:45%;height:100%;border-radius:5px;background:#fff;animation:go 1.2s ease-in-out infinite alternate}
-#splash p{min-height:22px;margin:0;font-size:14px;color:#CFEAEC}
+#splash p{min-height:22px;margin:0;padding:0 28px;font-size:14px;line-height:1.8;text-align:center;color:#CFEAEC}
+#splash #again{border:0;border-radius:18px;background:#fff;color:#0A5F78;font:700 17px RaseedUI,sans-serif;padding:14px 34px;text-decoration:none}
+#splash small{max-width:80%;font:400 11px/1.6 monospace;color:#9CC9D2;overflow-wrap:anywhere;text-align:center}
 @keyframes go{from{transform:translateX(0)}to{transform:translateX(-122%)}}
 #guide{z-index:9500;padding:24px;box-sizing:border-box;overflow:auto}
 #guide[hidden]{display:none}
