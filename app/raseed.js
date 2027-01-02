@@ -107,12 +107,41 @@
     box.textContent = 'تعذّر فتح التطبيق. أغلقه بالكامل من شاشة التطبيقات المفتوحة ثم افتحه، أو اضغط إعادة المحاولة. بياناتك محفوظة.';
     const b = document.createElement('button'); b.id = 'again'; b.textContent = 'إعادة المحاولة'; b.onclick = () => location.reload();
     const s = document.createElement('small'); s.textContent = String(why).slice(0, 160); s.dir = 'ltr';
-    box.after(b, s);
+    // الملف ممسوك ولا يُترك: ملف جديد تُنزَّل فيه بيانات الخادم، والقديم يبقى كما هو.
+    const n = document.createElement('button'); n.id = 'fresh'; n.textContent = 'الدخول ببيانات الخادم'; let sure = false;
+    n.onclick = () => {
+      if (!sure) { sure = true; n.textContent = 'تأكيد الدخول ببيانات الخادم'; s.dir = 'rtl'; s.textContent = 'ستسجّل الدخول من جديد وتنزل بياناتك المرفوعة. ما لم يُرفع يبقى محفوظاً على هذا الهاتف ولا يظهر الآن.'; return; }
+      localStorage.setItem('raseed_db', String(Date.now())); sessionStorage.removeItem(TRY); location.reload();
+    };
+    box.after(b, n, s);
   }
-  // بدأ التطبيق ولم تظهر أول شاشة. التنزيل الأول قبل ذلك قد يطول على شبكة ضعيفة.
-  let watch = 0;
-  function started() { watch = setTimeout(() => failed('timeout'), 25000); }
-  addEventListener('flutter-first-frame', () => { clearTimeout(watch); sessionStorage.removeItem(TRY); });
+  // مراقبة الفتح من أوله: ما دام شيء يتقدم ننتظر، وإن توقف كل شيء عُرضت إعادة المحاولة.
+  let stage = 'download', moved = performance.now(), opened = false, got = 0;
+  const first = !(navigator.serviceWorker && navigator.serviceWorker.controller);
+  const SIZE = 5.6e6;
+  const say = (t) => { const e = document.getElementById('slow'); if (e && !e.dataset.failed) e.textContent = t; };
+  function step(name) { stage = name; moved = performance.now(); }
+  try {
+    new PerformanceObserver((l) => {
+      for (const e of l.getEntries()) { got += e.encodedBodySize || 0; moved = performance.now(); }
+    }).observe({ type: 'resource', buffered: true });
+  } catch (_) {}
+  const watch = setInterval(() => {
+    if (opened) return clearInterval(watch);
+    const still = (performance.now() - moved) / 1000;
+    if (stage === 'download' && performance.now() > 5000) say(first ? 'جارٍ تنزيل التطبيق لأول مرة ' + Math.min(99, Math.round(got / SIZE * 100)) + '%\nقد يستغرق دقيقة أو أكثر على الإنترنت الضعيف' : 'جارٍ فتح التطبيق');
+    else if (stage !== 'download' && still > 4) say('جارٍ فتح بياناتك');
+    // ملف كبير واحد على شبكة ضعيفة قد يأخذ وقتاً، أما بعد بدء التطبيق فلا تنزيل.
+    if (still > (stage === 'download' ? (first ? 150 : 25) : 20)) { clearInterval(watch); failed('timeout: ' + stage); }
+  }, 1000);
+  addEventListener('flutter-first-frame', () => { opened = true; clearInterval(watch); sessionStorage.removeItem(TRY); keep(); });
+  // التخزين للعمل دون إنترنت بعد ظهور التطبيق: لا ينافسه على الشبكة. وإن لم يظهر فبعد مهلة، ليصل التصليح.
+  let kept = false;
+  function keep() {
+    if (kept || !('serviceWorker' in navigator) || /[?&]nosw/.test(location.search)) return; kept = true;
+    navigator.serviceWorker.register(base + 'sw.js').then((g) => g.update()).catch((e) => console.warn('sw', e));
+  }
+  setTimeout(keep, first ? 120000 : 8000);
 
   // تطبيق لا صفحة: لا تكبير. محرك Flutter يضع إطار عرض يسمح به، فيُعاد هنا.
   const VIEW = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
@@ -199,6 +228,5 @@
     if (/^(tel|sms|mailto):/.test(url)) location.href = url; else window.open(url, '_blank', 'noopener');
   }
 
-  window.Raseed = { ios, installed, device: model(), share, save, showPdf, beep, open, version, update, pushState, pushKey, askPush, subscribe, unsubscribe, notify, taps, started, failed, pass };
-  if ('serviceWorker' in navigator && !/[?&]nosw/.test(location.search)) window.addEventListener('load', () => navigator.serviceWorker.register(base + 'sw.js').catch((e) => console.warn('sw', e)));
+  window.Raseed = { ios, installed, device: model(), share, save, showPdf, beep, open, version, update, pushState, pushKey, askPush, subscribe, unsubscribe, notify, taps, step, failed, pass };
 })();
