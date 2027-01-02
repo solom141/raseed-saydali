@@ -150,52 +150,47 @@
   new MutationObserver(fixView).observe(document.head, { childList: true }); fixView();
   for (const e of ['gesturestart', 'gesturechange']) document.addEventListener(e, (x) => x.preventDefault(), { passive: false });
 
-  // صوت القارئ: يُفتح مع القارئ ويبقى جاهزاً حتى إغلاقه، لأن الآيفون لا يعيد تشغيل
-  // صوت متوقف إلا بلمسة. ومعه ملف صوتي احتياطي أُذن له باللمسة نفسها.
-  let audio = null, spare = null, blessed = false, armed = false;
+  // صوت القارئ: مقطع قصير يُشغَّل مع كل مسحة. يأذن له سفاري بلمسة واحدة ثم يبقى
+  // مأذوناً، ويُسمع مع زر الصامت، ولا يُظهر شريط الموسيقى لقصره. أما AudioContext فيعدّه صوت
+  // خلفية ويكتمه، فهو هنا بديل فقط.
+  let clips = null, turn = 0, armed = false, blessed = false, audio = null;
   function wav() {
-    const rate = 22050, n = Math.round(rate * .1), d = new DataView(new ArrayBuffer(44 + n * 2));
+    // صمت قصير قبل النغمة وبعدها: بدء مكبر الصوت وإيقافه لا يقتطعان منها.
+    const rate = 22050, lead = .03, beep = .13, n = Math.round(rate * .4), d = new DataView(new ArrayBuffer(44 + n * 2));
     const s = (o, t) => [...t].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
     s(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); s(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
     d.setUint32(24, rate, true); d.setUint32(28, rate * 2, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); s(36, 'data'); d.setUint32(40, n * 2, true);
-    for (let i = 0; i < n; i++) d.setInt16(44 + i * 2, (Math.sin(2 * Math.PI * 2600 * i / rate) > 0 ? 9000 : -9000) * Math.min(1, (n - i) / (n * .15)), true);
-    return URL.createObjectURL(new Blob([d.buffer], { type: 'audio/wav' }));
+    for (let i = 0; i < n; i++) {
+      const t = i / rate - lead, v = t < 0 || t > beep ? 0 : Math.min(1, t / .003, (beep - t) / .015);
+      d.setInt16(44 + i * 2, (Math.sin(2 * Math.PI * 2600 * t) >= 0 ? 15000 : -15000) * v, true);
+    }
+    return new Blob([d.buffer], { type: 'audio/wav' });
   }
-  const live = () => audio && audio.state === 'running';
-  // [touch]: داخل لمسة حقيقية.
-  function unlock(touch) {
-    if (!armed) return;
+  function load() {
+    if (clips) return; const url = URL.createObjectURL(wav());
+    clips = [0, 1].map(() => { const a = new Audio(); a.preload = 'auto'; a.src = url; a.load(); return a; });
+  }
+  // داخل لمسة: يُؤذن للمقطعين دون أن يُسمعا. التشغيل المكتوم مسموح دون لمسة أيضاً،
+  // فلا يُعدّ إذناً إلا مع رفع الإصبع أو النقر، لا مع pointerup.
+  function bless(e) {
+    if (!armed || blessed) return; load(); const sure = e.type !== 'pointerup'; let left = clips.length;
+    for (const a of clips) { if (!a.paused && !a.muted) continue; a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; if (sure && --left === 0) blessed = true; }, () => { a.muted = false; }); }
+  }
+  function arm(on) { armed = on; if (on) load(); }
+  for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, bless, { capture: true, passive: true });
+  async function tone() {
     try {
-      if (!audio) {
-        if (navigator.audioSession) navigator.audioSession.type = 'transient';
-        audio = new (window.AudioContext || window.webkitAudioContext)();
-        audio.onstatechange = () => { if (armed && !live() && !document.hidden) audio.resume().catch(() => {}); };
-      }
-      if (!live()) audio.resume().catch(() => {});
-      if (touch && !blessed) {
-        spare = spare || new Audio(wav()); spare.muted = true;
-        spare.play().then(() => { spare.pause(); spare.currentTime = 0; spare.muted = false; blessed = true; }, () => { spare.muted = false; });
-      }
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state !== 'running') await audio.resume();
+      const t = audio.currentTime + .005, o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'square'; o.frequency.value = 2600; g.gain.setValueAtTime(.28, t); g.gain.setValueAtTime(.28, t + .085); g.gain.linearRampToValueAtTime(0, t + .1);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .11);
+      setTimeout(() => audio.suspend().catch(() => {}), 600);
     } catch (_) {}
   }
-  function arm(on) {
-    armed = on;
-    if (on) return unlock(!!(navigator.userActivation && navigator.userActivation.isActive));
-    if (live()) audio.suspend().catch(() => {});
-  }
-  for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, () => unlock(true), { capture: true, passive: true });
-  function tone() {
-    const t = audio.currentTime + .005, o = audio.createOscillator(), g = audio.createGain();
-    o.type = 'square'; o.frequency.value = 2600; g.gain.setValueAtTime(.28, t); g.gain.setValueAtTime(.28, t + .085); g.gain.linearRampToValueAtTime(0, t + .1);
-    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .11);
-  }
   async function beep() {
-    if (!armed) arm(true);
-    if (live()) return tone();
-    unlock(false);
-    // لم يعد الصوت خلال لحظة: يُشغَّل الاحتياطي، فلا تمر مسحة دون صوت.
-    for (let i = 0; i < 4; i++) { await new Promise((ok) => setTimeout(ok, 25)); if (live()) return tone(); }
-    try { if (spare) { spare.muted = false; spare.currentTime = 0; await spare.play(); } } catch (_) {}
+    load(); const a = clips[turn++ % clips.length];
+    try { a.pause(); a.muted = false; a.currentTime = 0; await a.play(); } catch (e) { console.warn('beep', e && e.name); tone(); }
   }
 
   // إشعارات النظام: على الآيفون بعد إضافة التطبيق إلى الشاشة الرئيسية فقط.
