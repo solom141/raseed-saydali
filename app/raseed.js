@@ -91,16 +91,65 @@
     } catch (e) { console.warn('pdf', e); close(); return share(copy, name, 'application/pdf'); }
   }
 
-  // الصوت لا يعمل على الآيفون إلا بعد أول لمسة.
+  // تطبيق لا صفحة: لا تكبير. محرك Flutter يضع إطار عرض يسمح به، فيُعاد هنا.
+  const VIEW = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+  const fixView = () => { for (const m of document.querySelectorAll('meta[name=viewport]')) if (m.content !== VIEW) m.content = VIEW; };
+  new MutationObserver(fixView).observe(document.head, { childList: true }); fixView();
+  for (const e of ['gesturestart', 'gesturechange']) document.addEventListener(e, (x) => x.preventDefault(), { passive: false });
+
+  // الآيفون يسمح بالصوت من نهاية اللمسة لا من بدايتها. و«playback» تُسمعه حتى
+  // مع زر الصامت، مثل أجهزة القراءة.
   let audio;
-  const unlock = () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state !== 'running') audio.resume(); } catch (_) {} };
-  addEventListener('pointerdown', unlock, { capture: true, passive: true });
-  function beep() {
-    unlock(); if (!audio) return;
-    const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
-    o.type = 'square'; o.frequency.value = 2600; g.gain.setValueAtTime(.16, t); g.gain.setValueAtTime(.16, t + .085); g.gain.linearRampToValueAtTime(0, t + .1);
+  function unlock() {
+    try {
+      if (!audio) {
+        if (navigator.audioSession) navigator.audioSession.type = 'playback';
+        audio = new (window.AudioContext || window.webkitAudioContext)();
+        const s = audio.createBufferSource(); s.buffer = audio.createBuffer(1, 1, 22050); s.connect(audio.destination); s.start(0);
+      }
+      if (audio.state !== 'running') return audio.resume().catch(() => {});
+    } catch (_) {}
+    return null;
+  }
+  for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, unlock, { capture: true, passive: true });
+  function tone() {
+    const t = audio.currentTime + .005, o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'square'; o.frequency.value = 2600; g.gain.setValueAtTime(.28, t); g.gain.setValueAtTime(.28, t + .085); g.gain.linearRampToValueAtTime(0, t + .1);
     o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .11);
   }
+  function beep() {
+    const wait = unlock(); if (!audio) return;
+    if (wait) wait.then(() => { if (audio.state === 'running') tone(); }); else tone();
+  }
+
+  // إشعارات النظام: على الآيفون بعد إضافة التطبيق إلى الشاشة الرئيسية فقط.
+  const canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const pushState = () => canPush ? Notification.permission : 'unsupported';
+  // يُستدعى من ضغطة زر مباشرة، فالمتصفح لا يسأل دونها.
+  const askPush = async () => { if (!canPush) return 'unsupported'; try { return await Notification.requestPermission(); } catch (_) { return pushState(); } };
+  const bytes = (b) => Uint8Array.from(atob(b.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+  // مفتاح الخادم العام. دونه (بلا إنترنت) لا يُعرض التفعيل أصلاً.
+  const pushKey = async (url) => { try { const r = await fetch(url); return r.ok ? (await r.json()).key || null : null; } catch (_) { return null; } };
+  async function subscribe(url) {
+    if (pushState() !== 'granted') return null;
+    const key = await pushKey(url); if (!key) return null;
+    const reg = await navigator.serviceWorker.ready; let sub = await reg.pushManager.getSubscription(); const k = bytes(key);
+    if (sub) { const old = sub.options && sub.options.applicationServerKey; if (old && String(new Uint8Array(old)) !== String(k)) { await sub.unsubscribe(); sub = null; } }
+    sub = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k });
+    const j = sub.toJSON(); return 'web:' + btoa(JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  async function unsubscribe() { try { const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (s) await s.unsubscribe(); } catch (_) {} }
+  async function notify(title, body, data) {
+    if (pushState() !== 'granted') return;
+    try { await (await navigator.serviceWorker.ready).showNotification(title, { body, data, icon: base + 'icons/icon-192.png', lang: 'ar', dir: 'rtl' }); } catch (_) {}
+  }
+  // الضغط على إشعار: من sw.js، أو من عنوان الفتح إن كان التطبيق مغلقاً.
+  let tapped = null, onTap = null;
+  const tap = (d) => { if (onTap) onTap(d); else tapped = d; };
+  const from = /^#n=(.+)$/.exec(location.hash);
+  if (from) { try { tap(decodeURIComponent(from[1])); } catch (_) {} history.replaceState(null, '', location.pathname + location.search); }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.tap) tap(e.data.tap); });
+  function taps(f) { onTap = f; if (tapped) { const d = tapped; tapped = null; f(d); } }
 
   const model = () => {
     const v = (ua.match(/OS (\d+)[_.](\d+)/) || ua.match(/Version\/(\d+)\.(\d+)/) || []).slice(1).join('.');
@@ -127,9 +176,6 @@
     if (/^(tel|sms|mailto):/.test(url)) location.href = url; else window.open(url, '_blank', 'noopener');
   }
 
-  // قارئ الباركود من الملفات المرفقة، لا من موقع خارجي.
-  window.addEventListener('load', () => { if (window.ZXingWASM) ZXingWASM.prepareZXingModule({ overrides: { locateFile: (p, pre) => p.endsWith('.wasm') ? base + 'vendor/zxing_reader.wasm' : pre + p } }); });
-
-  window.Raseed = { ios, installed, device: model(), share, save, showPdf, beep, open, version, update };
+  window.Raseed = { ios, installed, device: model(), share, save, showPdf, beep, open, version, update, pushState, pushKey, askPush, subscribe, unsubscribe, notify, taps };
   if ('serviceWorker' in navigator && !/[?&]nosw/.test(location.search)) window.addEventListener('load', () => navigator.serviceWorker.register(base + 'sw.js').catch((e) => console.warn('sw', e)));
 })();

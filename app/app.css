@@ -1,5 +1,7 @@
 @font-face{font-family:RaseedUI;src:url(assets/assets/fonts/GESSTwo-Bold.otf);font-display:swap}
 html,body{margin:0;height:100%;background:#E4EFF1;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+/* الآيفون يكبّر الصفحة ولا يعيدها إن كان خط الخانة أصغر من 16. الخانة نفسها شفافة، والتطبيق يرسم نصها. */
+.flt-text-editing,flt-text-editing-host input,flt-text-editing-host textarea{font-size:16px!important}
 #splash,#guide{position:fixed;inset:0;z-index:9000;background:linear-gradient(135deg,#0B6B62,#0A5F78 48%,#07528A);color:#fff;font:700 24px RaseedUI,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .25s}
 #splash img{border-radius:25px;box-shadow:0 14px 40px rgba(2,24,44,.4)}
 #splash .bar{width:150px;height:5px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden}
